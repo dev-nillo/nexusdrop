@@ -154,7 +154,7 @@
 
       <!-- Avaliações -->
       <div id="avalWrap" class="mt-8 hidden">
-        <h2 class="text-xl font-bold text-slate-900 mb-4">Avaliações dos clientes <span id="avalCount" class="text-sm font-normal text-slate-500">(reais)</span></h2>
+        <h2 class="text-xl font-bold text-slate-900 mb-4">Avaliações dos clientes <span id="avalCount" class="text-sm font-normal text-slate-500">(importadas da plataforma)</span></h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="reviewsGrid"></div>
       </div>
     </div>
@@ -469,6 +469,15 @@
       // Avaliações reais salvas junto do produto
       const avals = Array.isArray(produto.avaliacoes) ? produto.avaliacoes : [];
 
+      // Algumas fontes usam um autor genérico (“AliExpress Shopper”). Mantemos
+      // a origem transparente em vez de inventar uma identidade para o cliente.
+      function nomeAvaliacao(r) {
+        const autor = String(r?.autor || '').trim();
+        return autor && !/aliexpress\s*shopper|shopper/i.test(autor)
+          ? autor
+          : 'Cliente da plataforma';
+      }
+
       // Nota: usa a do produto; se não houver, calcula pela média das avaliações reais.
       let nota = num(produto.rating);
       if (!Number.isFinite(nota) || nota <= 0) {
@@ -553,7 +562,7 @@
 
           return `<div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
             <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
-              <span class="font-bold text-slate-800">${esc(r.autor)} ${r.pais ? '(' + esc(r.pais) + ')' : ''}</span>
+              <span class="font-bold text-slate-800">${esc(nomeAvaliacao(r))} ${r.pais ? '(' + esc(r.pais) + ')' : ''}</span>
               <span class="whitespace-nowrap">${esc(r.data)}</span>
             </div>
             ${estrelas}
