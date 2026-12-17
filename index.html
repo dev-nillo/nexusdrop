@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="NexusDrop - Loja Oficial. Produtos selecionados com envio para todo o Brasil. Compre com segurança e receba em casa.">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#0b1020">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>NexusDrop - Loja Oficial</title>
 
@@ -16,235 +16,251 @@
   <meta property="og:url" content="https://dev-nillo.github.io/nexusdrop/">
   <meta property="og:image" content="https://dev-nillo.github.io/nexusdrop/Logo/sem%20fundo.png">
   <meta property="og:locale" content="pt_BR">
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="NexusDrop - Loja Oficial">
   <meta name="twitter:description" content="Produtos selecionados com envio para todo o Brasil.">
   <meta name="twitter:image" content="https://dev-nillo.github.io/nexusdrop/Logo/sem%20fundo.png">
 
-  <!-- Conexões antecipadas: economizam tempo de DNS/TLS em cada recurso externo -->
-  <link rel="preconnect" href="https://cdn.tailwindcss.com">
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <!-- Conexões antecipadas: economizam DNS/TLS -->
   <link rel="preconnect" href="https://ofktrfgwbrzewftjewze.supabase.co" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://ae-pic-a1.aliexpress-media.com">
   <link rel="preconnect" href="https://ae-pic-a1.aliexpress-media.com">
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Fonte sem @import (que bloqueia a renderização) -->
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <!-- SDK do Supabase entra com `defer`: não segura a pintura da página -->
+  <link rel="stylesheet" href="assets/nexus.css">
+  <link rel="preload" href="assets/icones.svg" as="image" type="image/svg+xml">
+  <!-- SDK do Supabase entra com defer: não segura a pintura da página -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root { color-scheme: light; }
-    html { scroll-behavior: smooth; }
-    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; background: #f8fafc; }
-    ::selection { background: #c7d2fe; color: #312e81; }
-    button, a, input, select { -webkit-tap-highlight-color: transparent; }
-    .hero-glow { background: radial-gradient(circle at 15% 20%, rgba(129,140,248,.45), transparent 35%), radial-gradient(circle at 85% 0%, rgba(34,211,238,.25), transparent 30%); }
-    .hero-grid { background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 28px 28px; }
-    .glass-card { background: rgba(255,255,255,.78); backdrop-filter: blur(14px); }
-    .product-card { transform: translateY(0); }
-    .product-card:hover { transform: translateY(-4px); }
-    .product-card img { transition: transform .35s ease; }
-    .product-card:hover img { transform: scale(1.04); }
-    .category-chip[aria-pressed="true"] { background: #4f46e5; color: #fff; border-color: #4f46e5; box-shadow: 0 8px 20px rgba(79,70,229,.2); }
-    .skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f8fafc 37%, #e2e8f0 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; }
-    @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
-    /* Cards fora da tela não custam pintura (economiza CPU no celular) */
-    .cv-card { content-visibility: auto; contain-intrinsic-size: auto 420px; }
-    /* Mobile: alvos de toque confortáveis e espaçamento compacto */
-    @media (max-width: 640px) {
-      .cv-card { contain-intrinsic-size: auto 360px; }
-      button, a { min-height: 40px; }
-      #btnVerMais { width: 100%; }
-      .hero-title { font-size: 2rem; line-height: 1.08; }
-    }
-  </style>
 </head>
-<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+<body>
 
   <script>
     // Configurações do Supabase e WhatsApp
-    // URL base corrigida (sem /rest/v1/, o SDK já acrescenta esse caminho)
     const SUPABASE_URL = 'https://ofktrfgwbrzewftjewze.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_lBDn3j8kduTfeAtkRpgWLw_Mubzm1IF'; // <--- COLE SUA CHAVE ANON AQUI
+    const SUPABASE_KEY = 'sb_publishable_lBDn3j8kduTfeAtkRpgWLw_Mubzm1IF';
     const SEU_WHATSAPP = "5513991234992";
 
-    // O SDK do Supabase é carregado com `defer` (depois de a página pintar),
-    // então o cliente é criado na primeira vez que for realmente necessário.
     let supabaseClient = null;
     function initSupabase() {
       if (!supabaseClient && window.supabase) {
-        try { supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { supabaseClient = null; }
+        try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { supabaseClient = null; }
       }
       return supabaseClient;
     }
   </script>
 
   <!-- Topbar -->
-  <div class="bg-slate-950 text-slate-200 text-center py-2 text-[11px] sm:text-xs font-bold tracking-wide">
-    <span class="text-cyan-300">✦</span> FRETE GRÁTIS PARA TODO O BRASIL <span class="mx-1 text-slate-500">•</span> DESCONTO NO PIX
+  <div class="topbar">
+    <span class="spark">✦</span> FRETE GRÁTIS PARA TODO O BRASIL <span class="sep">•</span> DESCONTO NO PIX
   </div>
 
   <!-- Header -->
-  <header class="bg-slate-950/95 backdrop-blur-xl text-white sticky top-0 z-40 border-b border-white/10 shadow-xl shadow-slate-950/10">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <a href="index.html" class="flex items-center gap-2.5 shrink-0" aria-label="NexusDrop início">
-        <div class="bg-gradient-to-br from-indigo-500 to-cyan-400 text-white p-2.5 rounded-2xl shadow-lg shadow-indigo-500/20">
-          <i class="fa-solid fa-cube text-xl"></i>
-        </div>
-        <span><span class="block font-extrabold text-xl tracking-tight text-white">NexusDrop</span><span class="block text-[9px] uppercase tracking-[.22em] text-cyan-300 font-bold">loja virtual</span></span>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand" aria-label="NexusDrop início">
+        <span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-logo"></use></svg></span>
+        <span>
+          <span class="brand-name">NexusDrop</span>
+          <span class="brand-sub">loja virtual</span>
+        </span>
       </a>
 
-      <!-- Ordenação -->
-      <div class="order-4 w-full sm:order-none sm:w-auto">
-        <select id="ordemLoja" onchange="onOrdem(this.value)" aria-label="Ordenar produtos" class="w-full sm:w-auto bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition">
-          <option value="relevancia">Ordenar: Relevância</option>
-          <option value="preco_desc">Preço: maior → menor</option>
-          <option value="preco_asc">Preço: menor → maior</option>
-          <option value="rating">Melhor avaliados</option>
-          <option value="reviews">Mais avaliados</option>
-        </select>
-      </div>
-
-      <!-- Busca na loja (tolerante a erros de digitação) -->
-      <div class="order-3 w-full sm:order-none sm:flex-1 sm:max-w-md sm:mx-3">
-        <div class="relative">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
-          <input type="search" id="buscaLoja" oninput="onBusca(this.value)" autocomplete="off"
-            placeholder="O que você procura? Ex: fone bluetooth"
-            class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition">
-          <button type="button" onclick="limparBusca()" id="buscaLimpar" title="Limpar busca"
-            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- User Bar / Cadastro Rápido -->
-      <div class="flex items-center gap-3">
-        <button onclick="toggleAuthModal()" id="userBtn" class="text-xs bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl border border-slate-700 transition flex items-center gap-2 text-slate-200">
-          <i class="fa-solid fa-user text-indigo-400"></i> <span id="userNameDisplay">Entrar / Cadastro Rápido</span>
+      <div class="search-box">
+        <svg class="ico search-ico" aria-hidden="true"><use href="assets/icones.svg#i-search"></use></svg>
+        <input type="search" id="buscaLoja" class="search-input" oninput="onBusca(this.value)" autocomplete="off"
+          placeholder="O que você procura? Ex: fone bluetooth" aria-label="Buscar produtos">
+        <button type="button" onclick="limparBusca()" id="buscaLimpar" title="Limpar busca" aria-label="Limpar busca" class="search-clear hidden">
+          <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-x"></use></svg>
         </button>
+      </div>
 
-        <button onclick="toggleCartModal()" class="relative bg-slate-800 hover:bg-slate-700 p-2.5 rounded-full border border-slate-700 transition">
-          <i class="fa-solid fa-bag-shopping text-lg text-indigo-400"></i>
-          <span id="cartCount" class="absolute -top-1 -right-1 bg-indigo-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+      <select id="ordemLoja" onchange="onOrdem(this.value)" aria-label="Ordenar produtos" class="sort-select">
+        <option value="relevancia">Ordenar: Relevância</option>
+        <option value="preco_desc">Preço: maior → menor</option>
+        <option value="preco_asc">Preço: menor → maior</option>
+        <option value="rating">Melhor avaliados</option>
+        <option value="reviews">Mais avaliados</option>
+      </select>
+
+      <div class="header-actions">
+        <button onclick="toggleAuthModal()" id="userBtn" class="user-btn" type="button">
+          <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-user"></use></svg>
+          <span id="userNameDisplay" class="user-label">Entrar / Cadastro</span>
+        </button>
+        <button onclick="toggleCartModal()" class="icon-btn" type="button" aria-label="Abrir carrinho">
+          <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-bag"></use></svg>
+          <span id="cartCount" class="cart-badge">0</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Catálogo -->
-  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full">
-    <section class="hero-glow hero-grid relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 text-white p-6 sm:p-10 mb-8 shadow-2xl shadow-indigo-950/15">
-      <div class="relative z-10 max-w-2xl">
-        <span class="inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[.16em] text-cyan-200"><i class="fa-solid fa-sparkles"></i> novidades toda semana</span>
-        <h1 class="hero-title mt-4 text-4xl sm:text-5xl font-black tracking-tight">Encontre algo que combina com você.</h1>
-        <p class="mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-slate-300">Produtos escolhidos para facilitar sua rotina, com ofertas especiais, compra simples e atendimento pelo WhatsApp.</p>
-        <div class="mt-6 flex flex-wrap gap-3 text-xs font-bold text-slate-200">
-          <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2"><i class="fa-solid fa-shield-halved text-emerald-300"></i> Compra segura</span>
-          <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2"><i class="fa-solid fa-truck-fast text-cyan-300"></i> Envio nacional</span>
-          <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2"><i class="fa-brands fa-whatsapp text-emerald-300"></i> Suporte rápido</span>
-        </div>
-      </div>
-      <div class="absolute -right-16 -bottom-24 hidden h-72 w-72 rounded-full border-[26px] border-cyan-300/10 sm:block"></div>
-      <div class="absolute right-14 top-10 hidden h-16 w-16 rotate-12 rounded-2xl border border-white/10 bg-white/5 sm:block"></div>
-    </section>
-
-    <section class="glass-card -mt-1 mb-8 rounded-2xl border border-slate-200/80 p-4 shadow-sm sm:p-5">
-      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <p class="text-sm font-extrabold text-slate-900">Explore por categoria</p>
-          <p class="text-xs text-slate-500">Use a busca ou escolha um tema para encontrar mais rápido.</p>
-        </div>
-        <div id="categoryFilters" class="flex gap-2 overflow-x-auto pb-1" aria-label="Categorias de produtos"></div>
-      </div>
-    </section>
-
-    <div class="flex items-end justify-between flex-wrap gap-2 mb-5">
+  <main class="container">
+    <section class="hero">
       <div>
-        <h2 class="text-2xl font-black tracking-tight text-slate-900">Produtos em destaque</h2>
-        <p id="catalogCount" class="mt-1 text-xs font-semibold text-slate-500">Carregando catálogo...</p>
+        <span class="eyebrow"><svg class="ico" style="width:13px;height:13px" aria-hidden="true"><use href="assets/icones.svg#i-sparkles"></use></svg> novidades toda semana</span>
+        <h1 class="hero-title">Produtos que resolvem. <em>Preço que combina.</em></h1>
+        <p class="hero-text">Selecionamos achados úteis para a sua rotina, com envio para todo o Brasil, pagamento no PIX e atendimento direto pelo WhatsApp.</p>
+        <div class="hero-cta">
+          <a href="#catalogo" class="btn btn-primary">Explorar produtos <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-arrow-right"></use></svg></a>
+          <button onclick="abrirWhatsApp()" class="btn btn-light" type="button"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-whatsapp"></use></svg> Tirar dúvidas</button>
+        </div>
+        <div class="trust-row">
+          <div class="trust-item"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-shield"></use></svg> Compra segura</div>
+          <div class="trust-item"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-truck"></use></svg> Envio nacional</div>
+          <div class="trust-item"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-comment"></use></svg> Suporte rápido</div>
+        </div>
       </div>
-      <p id="buscaStatus" class="hidden rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700"></p>
-    </div>
-    <div id="storeProductsGrid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6" aria-live="polite"></div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-ring"></div>
+        <div class="glass-card gc-1">
+          <svg class="ico"><use href="assets/icones.svg#i-truck"></use></svg>
+          <div class="gc-label">Entrega</div>
+          <div class="gc-value">Brasil inteiro</div>
+          <div class="gc-note">Frete grátis em todos os pedidos</div>
+        </div>
+        <div class="glass-card gc-2">
+          <svg class="ico"><use href="assets/icones.svg#i-bolt"></use></svg>
+          <div class="gc-label">Pagamento</div>
+          <div class="gc-value">PIX com desconto</div>
+          <div class="gc-note">Checkout rápido e protegido</div>
+        </div>
+        <div class="glass-card gc-3">
+          <svg class="ico"><use href="assets/icones.svg#i-circle-check"></use></svg>
+          <div class="gc-label">Atendimento</div>
+          <div class="gc-value">WhatsApp direto</div>
+          <div class="gc-note">Acompanhe seu pedido do início ao fim</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel category-bar" aria-label="Categorias de produtos">
+      <div class="category-head">
+        <strong>Explore por categoria</strong>
+        <span>Use a busca ou escolha um tema.</span>
+      </div>
+      <div id="categoryFilters" class="chips"></div>
+    </section>
+
+    <section id="catalogo" aria-label="Produtos">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Produtos em destaque</h2>
+          <p id="catalogCount" class="section-count">Carregando catálogo...</p>
+        </div>
+        <p id="buscaStatus" class="search-status hidden"></p>
+      </div>
+      <div id="storeProductsGrid" class="product-grid" aria-live="polite"></div>
+    </section>
   </main>
 
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">
+          <span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-logo"></use></svg></span>
+          <div><strong>NexusDrop</strong><span>Loja virtual · Brasil</span></div>
+        </div>
+        <p class="footer-note" style="margin-top:14px">Produtos selecionados com curadoria, entrega nacional e atendimento humano pelo WhatsApp. Compra simples do começo ao fim.</p>
+      </div>
+      <div class="pay-badges">
+        <span class="pay-badge"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-bolt"></use></svg> PIX</span>
+        <span class="pay-badge"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-card"></use></svg> Cartão</span>
+        <span class="pay-badge"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-truck"></use></svg> Frete grátis</span>
+        <span class="pay-badge"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-shield"></use></svg> Compra segura</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="anoAtual"></span> NexusDrop. Todos os direitos reservados.</span>
+      <span>Atendimento via WhatsApp · Envio para todo o Brasil</span>
+    </div>
+  </footer>
+
   <!-- Modal Cadastro Rápido -->
-  <div id="authModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
-      <button onclick="toggleAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
-      <h2 class="text-xl font-bold text-slate-900 mb-1">Cadastro Rápido</h2>
-      <p class="text-xs text-slate-500 mb-4">Preencha apenas uma vez para facilitar suas compras.</p>
+  <div id="authModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal">
+      <button onclick="toggleAuthModal()" class="modal-close" type="button" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-x"></use></svg></button>
+      <h2 id="authTitle">Cadastro rápido</h2>
+      <p class="modal-sub">Preencha uma vez para agilizar suas compras.</p>
 
-      <form id="quickAuthForm" onsubmit="saveQuickUser(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Nome Completo *</label>
-          <input type="text" id="custName" required placeholder="Ex: João Silva" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-indigo-500">
+      <form id="quickAuthForm" onsubmit="saveQuickUser(event)" novalidate>
+        <p id="authError" class="form-error"></p>
+        <div class="form-field">
+          <label for="custName">Nome completo *</label>
+          <input type="text" id="custName" class="form-input" required placeholder="Ex: João Silva" autocomplete="name">
         </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">WhatsApp / Telefone *</label>
-          <input type="tel" id="custPhone" required placeholder="(13) 99123-4992" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-indigo-500">
+        <div class="form-field">
+          <label for="custPhone">WhatsApp / Telefone *</label>
+          <input type="tel" id="custPhone" class="form-input" required placeholder="(13) 99123-4992" autocomplete="tel">
         </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">E-mail *</label>
-          <input type="email" id="custEmail" required placeholder="seuemail@exemplo.com" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-indigo-500">
+        <div class="form-field">
+          <label for="custEmail">E-mail *</label>
+          <input type="email" id="custEmail" class="form-input" required placeholder="seuemail@exemplo.com" autocomplete="email">
         </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Endereço Completo de Entrega *</label>
-          <textarea id="custAddress" required placeholder="Rua, Número, Bairro, Cidade - Estado, CEP" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-indigo-500 h-20"></textarea>
+        <div class="form-field">
+          <label for="custAddress">Endereço completo de entrega *</label>
+          <textarea id="custAddress" class="form-input" required placeholder="Rua, Número, Bairro, Cidade - Estado, CEP" autocomplete="street-address"></textarea>
         </div>
-
-        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition text-sm">
-          Salvar Dados e Continuar
-        </button>
+        <button type="submit" class="btn btn-primary btn-block">Salvar dados e continuar</button>
+        <p class="modal-footnote"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-lock"></use></svg> Seus dados ficam salvos apenas neste navegador.</p>
       </form>
     </div>
   </div>
 
   <!-- Modal Carrinho -->
-  <div id="cartModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex justify-end">
-    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
-      <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
-        <h2 class="font-bold flex items-center gap-2 text-sm"><i class="fa-solid fa-cart-shopping text-indigo-400"></i> Carrinho</h2>
-        <button onclick="toggleCartModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+  <div id="cartModal" class="overlay drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <div class="cart-drawer">
+      <div class="drawer-head">
+        <h2 id="cartTitle"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-cart"></use></svg> Seu carrinho</h2>
+        <button onclick="toggleCartModal()" class="drawer-close" type="button" aria-label="Fechar carrinho"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-x"></use></svg></button>
       </div>
-
-      <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
-
-      <div class="p-4 border-t bg-slate-50 space-y-3">
-        <div class="flex justify-between items-center">
-          <span class="text-slate-600 text-sm font-medium">Total:</span>
-          <span id="cartTotal" class="text-xl font-bold text-slate-900">R$ 0,00</span>
+      <div id="cartItems" class="drawer-body"></div>
+      <div class="drawer-foot">
+        <div class="total-row">
+          <span>Total do pedido</span>
+          <strong id="cartTotal">R$ 0,00</strong>
         </div>
-
-        <button onclick="finishOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition text-sm flex items-center justify-center gap-2">
-          <i class="fa-brands fa-whatsapp text-lg"></i> Finalizar Pedido
+        <button onclick="finishOrder(this)" class="btn btn-wa btn-block" type="button">
+          <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-whatsapp"></use></svg> Finalizar pedido
         </button>
+        <p class="drawer-note"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-lock"></use></svg> Pagamento seguro via PIX, cartão ou WhatsApp</p>
       </div>
     </div>
   </div>
 
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
   <script>
     let cart = [];
-    let catalog = []; // produtos carregados na vitrine (fonte do carrinho)
+    let catalog = [];
+
+    // ---------- utilidades ----------
+    function notify(msg, tipo) {
+      const wrap = document.getElementById('toastWrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = 'toast' + (tipo === 'err' ? ' err' : '');
+      const icon = tipo === 'err' ? 'i-warning' : 'i-circle-check';
+      el.innerHTML = '<svg class="ico" aria-hidden="true"><use href="assets/icones.svg#' + icon + '"></use></svg><span></span>';
+      el.querySelector('span').textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; }, 2600);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function abrirWhatsApp() {
+      window.open('https://wa.me/' + SEU_WHATSAPP + '?text=' + encodeURIComponent('Olá! Vim pela loja NexusDrop e queria tirar uma dúvida.'), '_blank', 'noopener,noreferrer');
+    }
 
     function lerUsuarioSalvo() {
       try {
         const salvo = JSON.parse(localStorage.getItem('nexus_user') || 'null');
         return salvo && typeof salvo === 'object' ? salvo : null;
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     }
-
     let currentUser = lerUsuarioSalvo();
 
     // aceita 129.9, "129,90", "129" — e devolve NaN quando é lixo
@@ -256,7 +272,6 @@
       const ultimaVirgula = s.lastIndexOf(',');
       const ultimoPonto = s.lastIndexOf('.');
       if (ultimaVirgula >= 0 && ultimoPonto >= 0) {
-        // 1.299,90 (BR) ou 1,299.90 (US)
         if (ultimaVirgula > ultimoPonto) s = s.replace(/\./g, '').replace(',', '.');
         else s = s.replace(/,/g, '');
       } else if (ultimaVirgula >= 0) {
@@ -276,8 +291,14 @@
         : 'R$ 0,00';
     }
 
-    // Item do carrinho guarda só o necessário: id, nome, preço, imagem e qtd.
-    // As avaliações NÃO entram (o pedido ficaria gigante e o carrinho, lento).
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function limparDesc(v) {
+      return String(v ?? '').replace(/\s*Categoria:[^.]*(\.|$)/gi, ' ').replace(/\s+/g, ' ').trim();
+    }
+
     function normalizarItem(i) {
       if (!i || typeof i !== 'object') return null;
       const preco = num(i.price);
@@ -295,28 +316,14 @@
       };
     }
 
-    // Carrega carrinho persistido (vindo da página de detalhes) sem derrubar a
-    // página se o localStorage estiver corrompido ou vindo de outra versão.
     function carregarCarrinho() {
       let bruto = [];
       try {
         const salvo = JSON.parse(localStorage.getItem('nexus_cart') || '[]');
         bruto = Array.isArray(salvo) ? salvo : [];
-      } catch (e) {
-        bruto = [];
-      }
+      } catch (e) { bruto = []; }
       cart = bruto.map(normalizarItem).filter(Boolean);
       updateCart();
-    }
-
-    // Textos vindos do banco (nomes de produtos importados) nunca entram no HTML sem escape.
-    function esc(v) {
-      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    // "Categoria: X." nunca chega ao cliente (o valor vinha bugado da origem).
-    function limparDesc(v) {
-      return String(v ?? '').replace(/\s*Categoria:[^.]*(\.|$)/gi, ' ').replace(/\s+/g, ' ').trim();
     }
 
     function checkUserUI() {
@@ -326,7 +333,19 @@
     }
 
     function toggleAuthModal() {
-      document.getElementById('authModal').classList.toggle('hidden');
+      const m = document.getElementById('authModal');
+      m.classList.toggle('hidden');
+      if (!m.classList.contains('hidden')) {
+        const err = document.getElementById('authError');
+        err.classList.remove('show');
+        if (currentUser) {
+          document.getElementById('custName').value = currentUser.name || '';
+          document.getElementById('custPhone').value = currentUser.phone || '';
+          document.getElementById('custEmail').value = currentUser.email || '';
+          document.getElementById('custAddress').value = currentUser.address || '';
+        }
+        setTimeout(() => document.getElementById('custName').focus(), 30);
+      }
     }
 
     function toggleCartModal() {
@@ -335,37 +354,55 @@
 
     function saveQuickUser(e) {
       e.preventDefault();
+      const err = document.getElementById('authError');
+      const showErr = msg => { err.textContent = msg; err.classList.add('show'); };
       const name = document.getElementById('custName').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
       const email = document.getElementById('custEmail').value.trim();
       const address = document.getElementById('custAddress').value.trim();
-      if (name.length < 2) return alert('Informe seu nome completo.');
-      if (phone.replace(/\D/g, '').length < 10) return alert('Informe um WhatsApp válido.');
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('Informe um e-mail válido ou deixe o campo vazio.');
-      if (address.length < 5) return alert('Informe um endereço para a entrega.');
-      currentUser = {
-        name,
-        phone,
-        email,
-        address
-      };
+      if (name.length < 2) return showErr('Informe seu nome completo.');
+      if (phone.replace(/\D/g, '').length < 10) return showErr('Informe um WhatsApp válido com DDD.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr('Informe um e-mail válido.');
+      if (address.length < 5) return showErr('Informe um endereço para a entrega.');
+      currentUser = { name, phone, email, address };
       localStorage.setItem('nexus_user', JSON.stringify(currentUser));
       checkUserUI();
       toggleAuthModal();
-      alert('Cadastro realizado com sucesso!');
+      notify('Cadastro salvo com sucesso!');
+    }
+
+    // ---------- catálogo ----------
+    let queryBusca = '';
+    let ordenarPor = 'relevancia';
+    let categoriaAtual = '';
+    let timerBusca = null;
+    let qtdVisivel = 60;
+    let erroCatalogo = '';
+
+    function renderSkeleton() {
+      const grid = document.getElementById('storeProductsGrid');
+      grid.innerHTML = Array.from({ length: 8 }).map(() => `
+        <div class="skeleton-card" aria-hidden="true">
+          <div class="sk sk-img"></div>
+          <div class="sk sk-line w40"></div>
+          <div class="sk sk-line w80"></div>
+          <div class="sk sk-line w60"></div>
+        </div>`).join('');
     }
 
     async function loadProducts() {
-      // 1) Pinta na hora o que já foi salvo na última visita (se houver).
-      //    A loja aparece instantânea, sem esperar a rede.
+      // 1) Pinta na hora o que já foi salvo na última visita.
       if (catalog.length === 0) {
         try {
           const local = JSON.parse(localStorage.getItem('drop_products') || '[]');
           if (Array.isArray(local) && local.length > 0) {
             catalog = local;
+            renderCategoryFilters();
             renderGrid();
+          } else {
+            renderSkeleton();
           }
-        } catch (e) {}
+        } catch (e) { renderSkeleton(); }
       }
 
       // 2) Busca a lista atualizada no banco (paginado — Supabase limita a 1000 por chamada).
@@ -412,28 +449,17 @@
       }
 
       catalog = products;
-      // Guarda para a próxima visita abrir instantaneamente.
       try { localStorage.setItem('drop_products', JSON.stringify(products)); } catch (e) {}
       renderCategoryFilters();
       renderGrid();
     }
 
-    // ================= Busca da vitrine (tolerante a erros) =================
-    let queryBusca = '';
-    let ordenarPor = 'relevancia';
-    let categoriaAtual = '';
-    let timerBusca = null;
-    let qtdVisivel = 60; // quantos cards desenhar por vez (botão "Ver mais")
-    let erroCatalogo = '';
-
-    // Minúsculas, sem acentos e sem pontuação — "Fone-Bluetooth" vira "fone bluetooth".
+    // ---------- busca tolerante a erros de digitação ----------
     function normalizarTxt(v) {
       return String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
     }
 
-    // Distância de edição (Damerau-Levenshtein simplificado) com limite:
-    // aceita letra trocada, a mais, a menos — mas corta cedo quando já passou do máximo.
     function distEdicao(a, b, max) {
       if (a === b) return 0;
       const la = a.length, lb = b.length;
@@ -446,7 +472,6 @@
         for (let j = 1; j <= lb; j++) {
           const custo = a[i - 1] === b[j - 1] ? 0 : 1;
           cur[j] = Math.min(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + custo);
-          // letra vizinha digitada na ordem trocada ("gmaer" no lugar de "gamer")
           if (i > 1 && j > 1 && p2 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
             cur[j] = Math.min(cur[j], p2[j - 2] + 1);
           }
@@ -458,13 +483,11 @@
       return p1[lb];
     }
 
-    // Quão bem um termo digitado casa com um termo do produto (3 = exato, 2 = prefixo, 1 = erro de digitação).
     function combinarTermo(q, t) {
       if (q === t) return 3;
-      if (t.startsWith(q) || q.startsWith(t)) return 2;
-      // Máximo 1 erro de digitação para palavras de 5+ letras (mais rigoroso,
-  // evita "teclas" casar com "teclado" ou "gorro" com "teclado").
-  const maxDist = q.length <= 4 ? 0 : 1;
+      if (t.startsWith(q) || (t.length >= 3 && q.startsWith(t))) return 2;
+      // Máximo 1 erro de digitação para palavras de 5+ letras.
+      const maxDist = q.length <= 4 ? 0 : 1;
       if (maxDist > 0 && distEdicao(q, t, maxDist) <= maxDist) return 1;
       return 0;
     }
@@ -476,11 +499,10 @@
       for (const q of termos) {
         let melhor = 0;
         for (const t of nome) { const c = combinarTermo(q, t); if (c > melhor) melhor = c; }
-        // Descrição só reforça se já houve match parcial no nome (evita produtos irrelevantes).
         if (melhor > 0 && melhor < 3) {
           for (const t of resto) { const c = combinarTermo(q, t) * 0.6; if (c > melhor) melhor = c; }
         }
-        if (melhor === 0) return 0; // todos os termos precisam casar (e não ou)
+        if (melhor === 0) return 0;
         pontos += melhor;
       }
       return pontos;
@@ -499,17 +521,19 @@
 
     function onBusca(valor) {
       queryBusca = valor;
-      qtdVisivel = 60; // cada nova busca recomeça mostrando os primeiros 60
+      qtdVisivel = 60;
       document.getElementById('buscaLimpar').classList.toggle('hidden', !valor);
       clearTimeout(timerBusca);
-      timerBusca = setTimeout(renderGrid, 180); // debounce: só redesenha parou de digitar
+      timerBusca = setTimeout(renderGrid, 180);
     }
 
     function onCategoria(valor) {
       categoriaAtual = valor || '';
       qtdVisivel = 60;
       document.querySelectorAll('.category-chip').forEach(btn => {
-        btn.setAttribute('aria-pressed', String((btn.dataset.category || '') === categoriaAtual));
+        const ativo = (btn.dataset.category || '') === categoriaAtual;
+        btn.classList.toggle('is-active', ativo);
+        btn.setAttribute('aria-pressed', String(ativo));
       });
       renderGrid();
       salvarEstadoLoja();
@@ -518,15 +542,13 @@
     function renderCategoryFilters() {
       const wrap = document.getElementById('categoryFilters');
       if (!wrap) return;
-      // Mostra apenas categorias de produto. Fornecedores/lojas não viram filtros
-      // da vitrine, mesmo quando aparecem no campo category do catálogo importado.
       const lojas = /aliexpress|amazon|shopee|shein|mercado\s*livre|magalu|americanas|temu|kabum|casas\s*bahia|extra\.com/i;
       const categorias = [...new Set(catalog.map(p => String(p.category || '').trim()).filter(c => c && !lojas.test(c)))]
         .sort((a, b) => a.localeCompare(b, 'pt-BR')).slice(0, 8);
       const itens = [{ label: 'Todos', value: '' }, ...categorias.map(c => ({ label: c, value: c }))];
       wrap.innerHTML = itens.map(c => `
-        <button type="button" class="category-chip shrink-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700" data-category="${esc(c.value)}" aria-pressed="${String(c.value === categoriaAtual)}" onclick="onCategoria(this.dataset.category)">
-          ${c.value ? `<i class="fa-solid fa-tag mr-1 text-indigo-400"></i>` : `<i class="fa-solid fa-grid-2 mr-1 text-indigo-400"></i>`}${esc(c.label)}
+        <button type="button" class="chip category-chip${c.value === categoriaAtual ? ' is-active' : ''}" data-category="${esc(c.value)}" aria-pressed="${String(c.value === categoriaAtual)}" onclick="onCategoria(this.dataset.category)">
+          <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#${c.value ? 'i-tag' : 'i-sparkles'}"></use></svg>${esc(c.label)}
         </button>`).join('');
     }
 
@@ -547,16 +569,11 @@
     function ordenarLista(lista) {
       const arr = lista.slice();
       switch (ordenarPor) {
-        case 'preco_desc':
-          return arr.sort((a, b) => (num(b.price) || 0) - (num(a.price) || 0));
-        case 'preco_asc':
-          return arr.sort((a, b) => (num(a.price) || 0) - (num(b.price) || 0));
-        case 'rating':
-          return arr.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
-        case 'reviews':
-          return arr.sort((a, b) => (Number(b.reviews) || 0) - (Number(a.reviews) || 0));
-        default:
-          return arr; // relevancia: ordem original (busca por score já ordena)
+        case 'preco_desc': return arr.sort((a, b) => (num(b.price) || 0) - (num(a.price) || 0));
+        case 'preco_asc': return arr.sort((a, b) => (num(a.price) || 0) - (num(b.price) || 0));
+        case 'rating': return arr.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+        case 'reviews': return arr.sort((a, b) => (Number(b.reviews) || 0) - (Number(a.reviews) || 0));
+        default: return arr;
       }
     }
 
@@ -579,52 +596,49 @@
       if (procurando) {
         const q = esc(queryBusca.trim());
         status.innerHTML = lista.length
-          ? `<i class="fa-solid fa-magnifying-glass mr-1"></i> ${lista.length} resultado${lista.length > 1 ? 's' : ''} para <b class="text-slate-700">“${q}”</b>`
-          : `Nenhum resultado para <b class="text-slate-700">“${q}”</b>`;
+          ? `<svg class="ico" style="width:13px;height:13px" aria-hidden="true"><use href="assets/icones.svg#i-search"></use></svg> ${lista.length} resultado${lista.length > 1 ? 's' : ''} para <b>“${q}”</b>`
+          : `<svg class="ico" style="width:13px;height:13px" aria-hidden="true"><use href="assets/icones.svg#i-search"></use></svg> Nenhum resultado para <b>“${q}”</b>`;
       }
 
       if (catalog.length === 0) {
         grid.innerHTML = erroCatalogo
-          ? `<div class="empty-state col-span-full rounded-3xl border border-amber-200 bg-amber-50 p-8 text-center"><div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-600"><i class="fa-solid fa-cloud-arrow-down text-xl"></i></div><h3 class="font-extrabold text-slate-900">Catálogo temporariamente indisponível</h3><p class="mx-auto mt-2 max-w-md text-sm text-slate-600">O banco está acordando ou em manutenção. Atualize em alguns instantes para carregar os produtos.</p><button type="button" onclick="location.reload()" class="mt-5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-700"><i class="fa-solid fa-rotate mr-1"></i> Tentar novamente</button></div>`
-          : '<div class="empty-state col-span-full rounded-3xl border border-slate-200 bg-white p-10 text-center"><div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><i class="fa-solid fa-box-open text-xl"></i></div><h3 class="font-extrabold text-slate-900">Nenhum produto publicado ainda</h3><p class="mt-2 text-sm text-slate-500">Volte em breve: estamos preparando novidades para você.</p></div>';
+          ? `<div class="empty-state warn"><div class="empty-icon"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-cloud-download"></use></svg></div><h3>Catálogo temporariamente indisponível</h3><p>O banco está acordando ou em manutenção. Atualize em alguns instantes para carregar os produtos.</p><button type="button" onclick="location.reload()" class="btn btn-dark btn-sm"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-rotate"></use></svg> Tentar novamente</button></div>`
+          : `<div class="empty-state"><div class="empty-icon"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-box"></use></svg></div><h3>Nenhum produto publicado ainda</h3><p>Volte em breve: estamos preparando novidades para você.</p></div>`;
         return;
       }
 
       if (lista.length === 0) {
-        grid.innerHTML = '<p class="col-span-full text-center text-sm text-slate-500 py-12">😕 Nada encontrado por aqui. Tente uma palavra parecida — a busca aceita erros de digitação.</p>';
+        grid.innerHTML = '<p class="empty-line">Nada encontrado por aqui. Tente uma palavra parecida — a busca aceita erros de digitação.</p>';
         return;
       }
 
-      // Desenha só um lote por vez (em vez de centenas de cards de uma vez).
       const mostrando = lista.slice(0, qtdVisivel);
 
-      // Monta os cards numa string única e escreve de uma vez.
-      // (`innerHTML +=` dentro de loop é O(n²) e reinicia o download das imagens.)
       let html = mostrando.map(p => `
-          <a href="produto.html?id=${encodeURIComponent(String(p.id))}" class="product-card cv-card group block bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-indigo-950/10 transition duration-300">
-            <div class="p-3.5 sm:p-4 flex flex-col justify-between h-full">
-              <div>
-                <div class="relative overflow-hidden rounded-2xl bg-slate-100"><img src="${esc(p.image)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="${esc(p.name)}" onerror="this.src='Logo/fundo.jpg'; this.onerror=null" class="h-44 sm:h-52 w-full object-cover bg-slate-100"><span class="absolute left-2.5 top-2.5 rounded-lg bg-white/90 px-2 py-1 text-[10px] font-extrabold text-indigo-700 shadow-sm">NEXUSDROP</span></div>
-                <p class="mt-3 text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">${esc(p.category || 'Selecionado para você')}</p>
-                <h3 class="font-extrabold text-slate-900 text-sm line-clamp-2">${esc(p.name)}</h3>
-                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${esc(limparDesc(p.description))}</p>
-                ${Number(p.rating) > 0 ? `<div class="flex items-center gap-1 text-xs text-amber-500 mt-1.5"><i class="fa-solid fa-star"></i> ${Number(p.rating).toFixed(1)} ${Number(p.reviews) > 0 ? `<span class="text-slate-400">(${Number(p.reviews).toLocaleString('pt-BR')} avaliações)</span>` : ''}</div>` : ''}
-              </div>
-              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                <span class="text-base font-black text-slate-900">${brl(p.price)}</span>
-                <span class="bg-indigo-600 text-white text-xs font-bold px-3 py-2 rounded-xl transition group-hover:bg-indigo-700">Ver detalhes</span>
+          <a href="produto.html?id=${encodeURIComponent(String(p.id))}" class="product-card">
+            <div class="pc-media">
+              <img src="${esc(p.image)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='Logo/fundo.jpg'">
+              <span class="pc-badge">NEXUSDROP</span>
+            </div>
+            <div class="pc-body">
+              <p class="pc-cat">${esc(p.category || 'Selecionado para você')}</p>
+              <h3 class="pc-title">${esc(p.name)}</h3>
+              <p class="pc-desc">${esc(limparDesc(p.description))}</p>
+              ${Number(p.rating) > 0 ? `<div class="pc-rating"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-star"></use></svg> ${Number(p.rating).toFixed(1)} ${Number(p.reviews) > 0 ? `<span>(${Number(p.reviews).toLocaleString('pt-BR')})</span>` : ''}</div>` : ''}
+              <div class="pc-foot">
+                <span class="pc-price">${brl(p.price)}</span>
+                <span class="pc-go">Ver detalhes <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-arrow-right"></use></svg></span>
               </div>
             </div>
           </a>
         `).join('');
 
-      // Botão "Ver mais" (só aparece se ainda houver produtos escondidos).
       if (lista.length > qtdVisivel) {
         html += `
-          <div class="col-span-full flex justify-center pt-2">
-            <button id="btnVerMais" class="bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-700 text-sm font-bold px-6 py-3 rounded-xl transition">
+          <div class="grid-more">
+            <button id="btnVerMais" type="button" class="load-more">
               Ver mais ${Math.min(60, lista.length - qtdVisivel)} produtos
-              <span class="text-slate-400 font-medium">(${mostrando.length} de ${lista.length})</span>
+              <span>(${mostrando.length} de ${lista.length})</span>
             </button>
           </div>`;
       }
@@ -635,35 +649,8 @@
       if (btn) btn.addEventListener('click', () => { qtdVisivel += 60; renderGrid(); });
     }
 
-    function addToCart(id) {
-      // O carrinho usa os produtos já carregados da vitrine (Supabase ou, na falta dele, o localStorage).
-      const prod = catalog.find(p => String(p.id) === String(id));
-      if (!prod) {
-        alert('Produto não encontrado. Recarregue a página (F5).');
-        return;
-      }
-
-      const novo = normalizarItem({ ...prod, qty: 1 });
-      if (!novo) {
-        alert('Esse produto está sem preço cadastrado e não pode ser adicionado.');
-        return;
-      }
-
-      const item = cart.find(c => String(c.id) === String(id) && (c.size || '') === (novo.size || ''));
-      if (item) item.qty++;
-      else cart.push(novo);
-
-      updateCart();
-      toggleCartModal();
-    }
-
-    function removerDoCarrinho(id, size) {
-      cart = cart.filter(c => !(String(c.id) === String(id) && (c.size || '') === (size || '')));
-      updateCart();
-    }
-
+    // ---------- carrinho ----------
     function updateCart() {
-      // Remove itens inválidos (ex.: salvo por uma versão antiga ou corrompido)
       cart = cart.map(normalizarItem).filter(Boolean);
 
       document.getElementById('cartCount').innerText = cart.reduce((a, b) => a + b.qty, 0);
@@ -671,47 +658,69 @@
       const total = cart.reduce((a, b) => a + (b.price * b.qty), 0);
 
       if (cart.length === 0) {
-        itemsDiv.innerHTML = '<p class="text-center text-xs text-slate-400 py-10">Seu carrinho está vazio.<br>Abra um produto e clique em "Adicionar ao Carrinho".</p>';
+        itemsDiv.innerHTML = '<div class="drawer-empty"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-bag"></use></svg>Seu carrinho está vazio.<br>Abra um produto e adicione ao carrinho.</div>';
       } else {
-        itemsDiv.innerHTML = cart.map(i => `
-          <div class="flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl text-xs">
-            <img src="${esc(i.image)}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" alt="" class="w-12 h-12 object-cover rounded-lg">
-            <div class="flex-1">
-              <p class="font-bold text-slate-800">${esc(i.name)}${i.size ? ` <span class="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">Tam: ${esc(i.size)}</span>` : ''}</p>
-              <p class="text-indigo-600 font-bold">${brl(i.price)} x ${i.qty}</p>
-              <button type="button" data-id="${esc(i.id)}" data-size="${esc(i.size || '')}" aria-label="Remover ${esc(i.name)}" class="removerItem text-[11px] text-red-400 hover:text-red-600 hover:underline mt-0.5">
-                <i class="fa-solid fa-trash"></i> remover
-              </button>
+        itemsDiv.innerHTML = cart.map((i, idx) => `
+          <div class="cart-item">
+            <img src="${esc(i.image)}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" alt="">
+            <div class="ci-info">
+              <p class="ci-name">${esc(i.name)}</p>
+              ${i.size ? `<span class="ci-tag">Tam: ${esc(i.size)}</span>` : ''}
+              <div class="ci-row">
+                <span class="ci-price">${brl(i.price)}</span>
+                <span class="qty">
+                  <button type="button" data-ci="${idx}" data-d="-1" aria-label="Diminuir quantidade"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-minus"></use></svg></button>
+                  <span>${i.qty}</span>
+                  <button type="button" data-ci="${idx}" data-d="1" aria-label="Aumentar quantidade"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-plus"></use></svg></button>
+                </span>
+              </div>
+              <button type="button" class="ci-remove" data-ci="${idx}"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-trash"></use></svg> remover</button>
             </div>
           </div>
         `).join('');
-        // O id vai no data-id (nunca dentro do onclick) para não quebrar com nomes/ids estranhos.
-        itemsDiv.querySelectorAll('button.removerItem').forEach(b => {
-          b.addEventListener('click', () => removerDoCarrinho(b.dataset.id, b.dataset.size));
+        itemsDiv.querySelectorAll('.qty button').forEach(b => {
+          b.addEventListener('click', () => alterarQtd(Number(b.dataset.ci), Number(b.dataset.d)));
+        });
+        itemsDiv.querySelectorAll('.ci-remove').forEach(b => {
+          b.addEventListener('click', () => removerDoCarrinho(Number(b.dataset.ci)));
         });
       }
 
       document.getElementById('cartTotal').innerText = brl(total);
-      try {
-        localStorage.setItem('nexus_cart', JSON.stringify(cart));
-      } catch (e) {
-        // armazenamento cheio/bloqueado: o carrinho continua valendo nesta sessão
-      }
+      try { localStorage.setItem('nexus_cart', JSON.stringify(cart)); } catch (e) {}
     }
 
-    async function finishOrder() {
-      if (cart.length === 0) return alert('Carrinho vazio!');
+    function alterarQtd(idx, delta) {
+      const item = cart[idx];
+      if (!item) return;
+      item.qty = Math.max(1, Math.floor(num(item.qty) || 1) + delta);
+      updateCart();
+    }
+
+    function removerDoCarrinho(idx) {
+      if (!cart[idx]) return;
+      const nome = cart[idx].name;
+      cart.splice(idx, 1);
+      updateCart();
+      notify('"' + String(nome).slice(0, 28) + '" removido do carrinho');
+    }
+
+    async function finishOrder(btn) {
+      if (cart.length === 0) return notify('Seu carrinho está vazio.', 'err');
       if (!currentUser) {
-        alert('Por favor, preencha o cadastro rápido antes de finalizar.');
+        notify('Preencha o cadastro rápido antes de finalizar.', 'err');
         toggleAuthModal();
         return;
       }
+
+      const original = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = 'Processando pedido...'; }
 
       const total = cart.reduce((a, b) => a + (b.price * b.qty), 0);
       const newOrder = {
         id: 'PED-' + Math.floor(100000 + Math.random() * 900000),
         customer: currentUser,
-        items: cart, // já enxutos: só id, nome, preço, imagem e quantidade
+        items: cart,
         total: total,
         date: new Date().toLocaleString('pt-BR'),
         status: 'Pendente'
@@ -739,7 +748,7 @@
       cart.forEach(c => { const tam = c.size ? ' (Tam: ' + c.size + ')' : ''; msg += '- ' + c.qty + 'x ' + c.name + tam + ' (R$ ' + c.price.toFixed(2) + ')\n'; });
       msg += `\n💰 *Total:* R$ ${total.toFixed(2)}`;
 
-      // Tenta criar pagamento via Mercado Pago (PIX/cartao/boleto).
+      // Tenta criar pagamento via Mercado Pago (PIX/cartão/boleto).
       let pagamentoCriado = false;
       if (pedidoSalvoNoPainel && supabaseClient) {
         try {
@@ -767,24 +776,23 @@
       }
 
       // Fallback: WhatsApp (sempre funciona, mesmo sem Mercado Pago)
-      if (!pagamentoCriado) {
-        window.open('https://wa.me/' + SEU_WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
-      }
+      window.open('https://wa.me/' + SEU_WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
       cart = [];
       updateCart();
       try { localStorage.removeItem('nexus_cart'); } catch (e) {}
       toggleCartModal();
-      alert(pagamentoCriado ? 'Redirecionando para o pagamento...' : 'Pedido enviado com sucesso!');
+      if (btn) { btn.disabled = false; btn.innerHTML = original; }
+      notify('Pedido enviado! Finalize o pagamento pelo WhatsApp.');
     }
 
-    // DOMContentLoaded dispara assim que o HTML fica pronto — não espera as
-    // imagens/fontes como o antigo `window.onload`, então a vitrine aparece antes.
+    // DOMContentLoaded dispara assim que o HTML fica pronto.
     function iniciarLoja() {
       initSupabase();
       checkUserUI();
       carregarCarrinho();
+      const ano = document.getElementById('anoAtual');
+      if (ano) ano.textContent = new Date().getFullYear();
 
-      // Restaura estado da busca/paginação ao recarregar (F5).
       try {
         const st = JSON.parse(sessionStorage.getItem('nexus_store_state') || 'null');
         if (st && typeof st === 'object') {
@@ -821,19 +829,22 @@
         }
       } catch (e) {}
 
-       // Restaura a ordenação selecionada no dropdown
-       const selOrdem = document.getElementById('ordemLoja');
-       if (selOrdem) selOrdem.value = ordenarPor;
+      const selOrdem = document.getElementById('ordemLoja');
+      if (selOrdem) selOrdem.value = ordenarPor;
 
-      // Vindo da página de detalhes (index.html?cart=open) já abre o carrinho.
       const q = new URLSearchParams(location.search);
       if (q.get('cart') === 'open') {
         if (cart.length > 0) toggleCartModal();
         try { history.replaceState(null, '', location.pathname); } catch (e) {}
       }
+
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (!document.getElementById('cartModal').classList.contains('hidden')) toggleCartModal();
+        if (!document.getElementById('authModal').classList.contains('hidden')) toggleAuthModal();
+      });
     }
 
-    // Salva estado da busca/paginação e rolagem antes de recarregar/sair.
     function salvarEstadoLoja() {
       try {
         sessionStorage.setItem('nexus_store_state', JSON.stringify({ query: queryBusca, qtd: qtdVisivel, ordem: ordenarPor, categoria: categoriaAtual }));

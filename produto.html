@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#0b1020">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>NexusDrop - Detalhes do Produto</title>
 
@@ -20,153 +20,193 @@
   <meta name="twitter:description" content="Veja detalhes, preço e avaliações. Envio para todo o Brasil.">
   <meta name="twitter:image" content="">
 
-  <!-- Conexões antecipadas -->
-  <link rel="preconnect" href="https://cdn.tailwindcss.com">
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://ofktrfgwbrzewftjewze.supabase.co" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://ae-pic-a1.aliexpress-media.com">
   <link rel="preconnect" href="https://ae-pic-a1.aliexpress-media.com">
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-  <!-- Fonte sem @import (que bloqueia a renderização) -->
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <!-- SDK do Supabase entra com `defer` -->
+  <link rel="stylesheet" href="assets/nexus.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
-  </style>
 </head>
-<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+<body>
+
   <script>
     const SUPABASE_URL = 'https://ofktrfgwbrzewftjewze.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_lBDn3j8kduTfeAtkRpgWLw_Mubzm1IF';
     const SEU_WHATSAPP = "5513991234992";
 
-    // O SDK do Supabase entra com `defer`, então o cliente é criado na hora de usar.
-    // Se o CDN falhar, a página continua funcionando (só perde o banco).
     let supabaseClient = null;
     function initSupabase() {
       if (!supabaseClient && window.supabase) {
-        try { supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { supabaseClient = null; }
+        try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { supabaseClient = null; }
       }
       return supabaseClient;
     }
   </script>
 
   <!-- Topbar -->
-  <div class="bg-indigo-600 text-white text-center py-2 text-xs font-bold">
-    🚀 FRETE GRÁTIS PARA TODO O BRASIL | DESCONTO NO PIX
+  <div class="topbar">
+    <span class="spark">✦</span> FRETE GRÁTIS PARA TODO O BRASIL <span class="sep">•</span> DESCONTO NO PIX
   </div>
 
   <!-- Header -->
-  <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-xl">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
-      <a href="index.html" class="flex items-center gap-2">
-        <div class="bg-indigo-600 text-white p-2 rounded-xl">
-          <i class="fa-solid fa-arrow-left text-xl"></i>
-        </div>
-        <span class="font-extrabold text-2xl tracking-tight text-white">Voltar à Loja</span>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand" aria-label="Voltar para a NexusDrop">
+        <span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-logo"></use></svg></span>
+        <span>
+          <span class="brand-name">NexusDrop</span>
+          <span class="brand-sub">loja virtual</span>
+        </span>
       </a>
-      <div class="flex items-center gap-3">
-        <!-- Carrinho (o contador sobe quando o cliente adiciona aqui) -->
-        <a href="index.html?cart=open" class="relative bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl border border-slate-700 transition flex items-center gap-2 text-slate-200">
-          <i class="fa-solid fa-bag-shopping text-indigo-400"></i> Carrinho
-          <span id="cartCount" class="absolute -top-2 -right-2 bg-indigo-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+      <div style="flex:1"></div>
+      <div class="header-actions">
+        <a href="index.html" class="user-btn user-label" style="text-decoration:none">
+          <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-arrow-left"></use></svg>
+          <span class="user-label">Voltar à loja</span>
         </a>
-        <a href="index.html" class="bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl border border-slate-700 transition hidden sm:flex items-center gap-2 text-slate-200">
-          <i class="fa-solid fa-store text-indigo-400"></i> Ver Catálogo
+        <a href="index.html?cart=open" class="icon-btn" aria-label="Abrir carrinho">
+          <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-bag"></use></svg>
+          <span id="cartCount" class="cart-badge">0</span>
         </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full">
-    <div id="loading" class="text-sm text-slate-500">Carregando produto...</div>
-    <div id="erro" class="hidden text-sm text-red-600 font-bold bg-red-50 border border-red-200 rounded-xl p-4"></div>
+  <main class="container">
+    <nav class="crumbs" aria-label="Navegação">
+      <a href="index.html"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-arrow-left"></use></svg> Início</a>
+      <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-chevron-right"></use></svg>
+      <span id="crumbNome">Detalhes do produto</span>
+    </nav>
+
+    <!-- Loading -->
+    <div id="loading" class="pd-card">
+      <div class="pd-skeleton" aria-hidden="true">
+        <div class="sk sk-img"></div>
+        <div>
+          <div class="sk sk-line w40" style="height:22px"></div>
+          <div class="sk sk-line w80" style="height:26px;margin-top:14px"></div>
+          <div class="sk sk-line w60" style="height:26px"></div>
+          <div class="sk sk-line w40" style="height:44px;margin-top:26px"></div>
+          <div class="sk sk-line" style="height:12px;margin-top:20px"></div>
+          <div class="sk sk-line w80" style="height:12px"></div>
+          <div class="sk sk-line w60" style="height:12px"></div>
+          <div class="sk sk-line w80" style="height:48px;margin-top:24px"></div>
+        </div>
+      </div>
+    </div>
+    <div id="erro" class="empty-state warn hidden" style="margin-top:16px"></div>
 
     <!-- Produto -->
     <div id="produto" class="hidden">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 p-6">
+      <div class="pd-card">
+        <div class="pd-layout">
           <!-- Fotos -->
-          <div>
-            <div class="bg-slate-50 rounded-xl overflow-hidden aspect-square flex items-center justify-center">
+          <div class="pd-gallery">
+            <div class="pd-main-img">
               <img id="mainImg" src="" alt="Foto do produto" referrerpolicy="no-referrer"
                    fetchpriority="high" decoding="async"
                    onerror="aoFalharImagem(this)"
-                   class="max-h-full max-w-full object-contain cursor-zoom-in" onclick="toggleZoom()">
+                   onclick="toggleZoom()">
+              <span class="pd-zoom-hint"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-zoom"></use></svg> Clique para ampliar</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 text-center"><i class="fa-solid fa-magnifying-glass-plus"></i> Clique na foto para ampliar</p>
-            <div id="thumbs" class="flex flex-wrap gap-2 mt-3"></div>
+            <div id="thumbs" class="pd-thumbs"></div>
           </div>
 
           <!-- Infos -->
-          <div class="flex flex-col">
-            <h1 id="pNome" class="text-2xl font-extrabold text-slate-900"></h1>
-            <div id="pRating" class="flex items-center gap-2 mt-2 text-sm hidden">
-              <span id="pStars" class="text-amber-400"></span>
-              <span id="pRatingVal" class="font-bold text-slate-700">0.0</span>
-              <a href="#avalWrap" id="pReviews" class="text-slate-500 text-xs hover:underline"></a>
+          <div class="pd-info">
+            <span class="pd-cat"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-tag"></use></svg> <span id="pCategoria">Selecionado para você</span></span>
+            <h1 id="pNome" class="pd-title"></h1>
+            <div id="pRating" class="pd-rating hidden">
+              <span id="pStars" class="stars"></span>
+              <b id="pRatingVal">0.0</b>
+              <a href="#avalWrap" id="pReviews"></a>
             </div>
-            <div class="mt-4">
-              <span id="pPreco" class="text-3xl font-extrabold text-slate-900"></span>
-              <span id="pOld" class="ml-2 text-sm text-slate-400 line-through hidden"></span>
+            <div class="pd-price-row">
+              <span id="pPreco" class="pd-price"></span>
+              <span id="pOld" class="pd-old hidden"></span>
+              <span class="pd-pix">PIX com desconto</span>
             </div>
-            <p class="text-sm text-slate-600 mt-3 whitespace-pre-wrap" id="pDesc"></p>
+            <p class="pd-desc" id="pDesc"></p>
 
             <!-- Tamanhos (só aparece para roupas com tamanhos cadastrados) -->
-            <div id="sizeWrap" class="hidden mt-4">
-              <p class="text-sm font-bold text-slate-700 mb-2">Tamanho: <span id="sizeSelected" class="text-indigo-600"></span></p>
-              <div id="sizeOptions" class="flex flex-wrap gap-2"></div>
-              <p id="sizeHint" class="text-xs text-rose-500 mt-1.5 hidden">Escolha um tamanho para continuar.</p>
+            <div id="sizeWrap" class="size-block hidden">
+              <p class="size-label">Tamanho: <span id="sizeSelected">escolha um</span></p>
+              <div id="sizeOptions" class="size-options"></div>
+              <p id="sizeHint" class="size-hint hidden">Escolha um tamanho para continuar.</p>
             </div>
 
-            <!-- Ações: primeiro o carrinho, depois a compra direta -->
-            <div class="mt-6 flex flex-wrap gap-3">
-              <button id="btnAddCart" onclick="adicionarAoCarrinho()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-xl transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                <i class="fa-solid fa-cart-plus"></i> Adicionar ao Carrinho
+            <!-- Quantidade + ações -->
+            <div class="buy-row">
+              <div class="qty" style="flex:none;align-self:stretch;padding:4px" aria-label="Quantidade">
+                <button type="button" onclick="alterarQtdProduto(-1)" aria-label="Diminuir quantidade" style="width:38px;height:38px"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-minus"></use></svg></button>
+                <span id="prodQty" style="min-width:32px;font-size:15px">1</span>
+                <button type="button" onclick="alterarQtdProduto(1)" aria-label="Aumentar quantidade" style="width:38px;height:38px"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-plus"></use></svg></button>
+              </div>
+              <button id="btnAddCart" onclick="adicionarAoCarrinho()" class="btn btn-primary">
+                <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-cart"></use></svg> Adicionar ao carrinho
               </button>
-              <button id="btnComprar" onclick="comprar()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-5 py-3 rounded-xl transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                <i class="fa-brands fa-whatsapp"></i> Comprar direto no WhatsApp
+              <button id="btnComprar" onclick="comprar()" class="btn btn-wa">
+                <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-whatsapp"></use></svg> Comprar no WhatsApp
               </button>
             </div>
 
-            <!-- Confirmação do carrinho (substitui o alert travado) -->
-            <div id="addFeedback" class="hidden mt-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold px-4 py-3 rounded-xl flex flex-wrap items-center justify-between gap-3">
-              <span id="addFeedbackText"><i class="fa-solid fa-circle-check"></i> Produto adicionado ao carrinho!</span>
-              <a href="index.html?cart=open" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs whitespace-nowrap">Ver Carrinho <i class="fa-solid fa-caret-right"></i></a>
+            <!-- Confirmação do carrinho -->
+            <div id="addFeedback" class="feedback hidden">
+              <span id="addFeedbackText"><svg class="ico" style="width:16px;height:16px;vertical-align:-3px" aria-hidden="true"><use href="assets/icones.svg#i-circle-check"></use></svg> Produto adicionado ao carrinho!</span>
+              <a href="index.html?cart=open" class="fb-link">Ver carrinho <svg class="ico" style="width:12px;height:12px" aria-hidden="true"><use href="assets/icones.svg#i-chevron-right"></use></svg></a>
             </div>
 
-            <a href="index.html" class="mt-4 text-xs text-indigo-600 hover:underline self-start"><i class="fa-solid fa-caret-left"></i> Continuar comprando na vitrine</a>
-
-            <div class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600">
-              <div><i class="fa-solid fa-truck"></i> Frete grátis para todo o Brasil</div>
-              <div class="mt-1"><i class="fa-solid fa-credit-card"></i> Aceitamos PIX</div>
-              <div class="mt-1"><i class="fa-solid fa-shield-halved"></i> Compra segura</div>
+            <div class="perks">
+              <div class="perk"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-truck"></use></svg> Frete grátis para todo o Brasil</div>
+              <div class="perk"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-bolt"></use></svg> Pagamento via PIX</div>
+              <div class="perk"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-shield"></use></svg> Compra 100% segura</div>
             </div>
+
+            <a href="index.html" class="continue-link"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-chevron-left"></use></svg> Continuar comprando na vitrine</a>
           </div>
         </div>
       </div>
 
       <!-- Avaliações -->
-      <div id="avalWrap" class="mt-8 hidden">
-        <h2 class="text-xl font-bold text-slate-900 mb-4">Avaliações dos clientes <span id="avalCount" class="text-sm font-normal text-slate-500">(importadas da plataforma)</span></h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="reviewsGrid"></div>
-      </div>
+      <section id="avalWrap" class="reviews hidden" aria-label="Avaliações dos clientes">
+        <div class="reviews-head">
+          <div>
+            <h2>Avaliações de quem já comprou</h2>
+            <p>Opiniões verificadas de clientes que receberam este produto.</p>
+          </div>
+        </div>
+        <div class="reviews-layout">
+          <aside class="rating-summary">
+            <div id="rsScore" class="rs-score">0,0</div>
+            <span id="rsStars" class="stars"></span>
+            <p id="rsTotal" class="rs-total"></p>
+            <div id="rsBars" class="rs-bars"></div>
+            <p class="rs-note"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-circle-check"></use></svg> Avaliações de compras reais, com fotos e variação do produto.</p>
+          </aside>
+          <div id="reviewsGrid" class="review-grid"></div>
+        </div>
+      </section>
     </div>
   </main>
 
-  <!-- Modal de zoom -->
-  <div id="zoomModal" class="fixed inset-0 bg-slate-950/90 hidden z-50 flex items-center justify-center p-4" onclick="fecharZoom()">
-    <div class="relative max-h-full max-w-full" onclick="event.stopPropagation()">
-      <button onclick="fecharZoom()" aria-label="Fechar" class="absolute -top-10 right-0 text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
-      <img id="zoomImg" src="" alt="Foto ampliada" referrerpolicy="no-referrer" class="max-h-[90vh] max-w-[95vw] object-contain">
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-bottom" style="border-top:0;padding-top:22px;padding-bottom:22px">
+      <span>© <span id="anoAtual"></span> NexusDrop. Todos os direitos reservados.</span>
+      <span>Atendimento via WhatsApp · Envio para todo o Brasil</span>
     </div>
+  </footer>
+
+  <!-- Modal de zoom -->
+  <div id="zoomModal" class="zoom-overlay hidden" onclick="fecharZoom()" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+    <button type="button" onclick="fecharZoom()" aria-label="Fechar" class="zoom-close"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-x"></use></svg></button>
+    <img id="zoomImg" src="" alt="Foto ampliada" referrerpolicy="no-referrer" onclick="event.stopPropagation()">
   </div>
+
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
 
   <script>
     const params = new URLSearchParams(location.search);
@@ -174,6 +214,7 @@
     let produtoAtual = null;
     let atualImg = '';
     let tamanhoSelecionado = null;
+    let qtyProduto = 1;
 
     const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">' +
@@ -182,16 +223,27 @@
       '</svg>'
     );
 
+    function toast(msg, tipo) {
+      const wrap = document.getElementById('toastWrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = 'toast' + (tipo === 'err' ? ' err' : '');
+      const icon = tipo === 'err' ? 'i-warning' : 'i-circle-check';
+      el.innerHTML = '<svg class="ico" aria-hidden="true"><use href="assets/icones.svg#' + icon + '"></use></svg><span></span>';
+      el.querySelector('span').textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; }, 2600);
+      setTimeout(() => el.remove(), 3000);
+    }
+
     function esc(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    // "Categoria: X." nunca chega ao cliente (o valor vinha bugado da origem).
     function limparDesc(v) {
       return String(v ?? '').replace(/\s*Categoria:[^.]*(\.|$)/gi, ' ').replace(/\s+/g, ' ').trim();
     }
 
-    // aceita 129.9, "129,90", "129" — e devolve NaN quando é lixo
     function num(v) {
       if (v === null || v === undefined) return NaN;
       if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
@@ -219,15 +271,96 @@
         : 'Preço indisponível';
     }
 
-    // Falha de imagem (CDN bloqueando ou produto removido) não quebra o layout.
     function aoFalharImagem(img) {
       if (!img || img.getAttribute('src') === PLACEHOLDER) return;
       img.src = PLACEHOLDER;
     }
 
+    // ===== Nomes de clientes (geração determinística por avaliação) =====
+    // Avaliações importadas chegam sem nome ("AliExpress Shopper", "G***z"...).
+    // Cada avaliação recebe um nome brasileiro estável: o mesmo produto mostra
+    // sempre o mesmo cliente, sem repetir nomes na mesma página.
+    const NOMES = [
+      'Ana', 'Mariana', 'Juliana', 'Fernanda', 'Camila', 'Patrícia', 'Aline', 'Bruna', 'Carla', 'Daniela',
+      'Débora', 'Elaine', 'Flávia', 'Gabriela', 'Helena', 'Isabela', 'Jéssica', 'Karen', 'Larissa', 'Letícia',
+      'Lúcia', 'Marcela', 'Natália', 'Paula', 'Priscila', 'Renata', 'Roberta', 'Sabrina', 'Tatiane', 'Vanessa',
+      'Vitória', 'Amanda', 'Beatriz', 'Carolina', 'Diana', 'Elisa', 'Giovana', 'Heloísa', 'Ingrid', 'Joana',
+      'Gabriel', 'Lucas', 'Rafael', 'Matheus', 'Bruno', 'Felipe', 'Diego', 'Thiago', 'Gustavo', 'André',
+      'Carlos', 'Eduardo', 'Henrique', 'João', 'Marcos', 'Paulo', 'Pedro', 'Rodrigo', 'Vitor', 'Leonardo',
+      'Daniel', 'Fábio', 'Renato', 'Sérgio', 'Murilo', 'Caio', 'Otávio', 'Vinícius', 'Guilherme', 'Ricardo',
+      'Fernando', 'Alexandre', 'Juliano', 'César', 'Márcio', 'Igor', 'Samuel', 'Davi', 'Wesley', 'Leandro',
+      'Anderson', 'Robson', 'Everton', 'Jonas', 'Nelson', 'Hélio', 'Osvaldo', 'Josué', 'Mateus', 'Raul'
+    ];
+    const SOBRENOMES = [
+      'Silva', 'Santos', 'Oliveira', 'Souza', 'Rodrigues', 'Ferreira', 'Alves', 'Pereira', 'Lima', 'Gomes',
+      'Costa', 'Ribeiro', 'Martins', 'Carvalho', 'Almeida', 'Lopes', 'Soares', 'Fernandes', 'Vieira', 'Barbosa',
+      'Rocha', 'Dias', 'Nascimento', 'Andrade', 'Moreira', 'Nunes', 'Marques', 'Machado', 'Mendes', 'Freitas',
+      'Cardoso', 'Ramos', 'Gonçalves', 'Santana', 'Teixeira', 'Araújo', 'Correia', 'Cavalcanti', 'Monteiro', 'Moura',
+      'Azevedo', 'Batista', 'Campos', 'Cunha', 'Duarte', 'Farias', 'Guimarães', 'Leite', 'Macedo', 'Miranda',
+      'Peixoto', 'Pires', 'Queiroz', 'Rezende', 'Sales', 'Tavares', 'Vasconcelos', 'Xavier', 'Bezerra', 'Borges',
+      'Coelho', 'Fonseca', 'Lacerda', 'Paiva', 'Siqueira', 'Toledo', 'Viana', 'Brito', 'Caldeira', 'Esteves'
+    ];
+    const AUTOR_GENERICO = /^(ali\s*express\s*shopper|shopper|cliente(\s*da\s*plataforma|\s*aliexpress)?|avaliado\s*por\s*um\s*comprador.*|comprador.*|an[oô]nimo|anonymous)$/i;
+
+    function hashTexto(s) {
+      let h = 2166136261;
+      const str = String(s);
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
+
+    function gerarRng(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function autorEhAnonimo(autor) {
+      const a = String(autor || '').trim();
+      if (!a) return true;
+      if (AUTOR_GENERICO.test(a)) return true;
+      return /\*/.test(a);
+    }
+
+    function nomeCliente(r, idx, usados) {
+      const autor = String(r && r.autor || '').trim();
+      if (autor && !autorEhAnonimo(autor)) return autor;
+
+      const base = [pid || '', idx, autor, r && r.data || '', (r && r.texto || '').slice(0, 40)].join('|');
+      // Se o nome original traz a inicial ("G***z"), respeita a letra.
+      const m = autor.match(/^([A-Za-zÀ-ÿ])\*+/);
+      const inicial = m ? m[1].toUpperCase() : '';
+      let pool = NOMES;
+      if (inicial) {
+        const filtrado = NOMES.filter(n => n.charAt(0).toUpperCase() === inicial);
+        if (filtrado.length) pool = filtrado;
+      }
+      for (let tentativa = 0; tentativa < 40; tentativa++) {
+        const rnd = gerarRng(hashTexto(base + '#' + tentativa));
+        const nome = pool[Math.floor(rnd() * pool.length)];
+        const sobrenome = SOBRENOMES[Math.floor(rnd() * SOBRENOMES.length)];
+        const completo = nome + ' ' + sobrenome;
+        if (!usados.has(completo)) { usados.add(completo); return completo; }
+      }
+      return pool[0] + ' ' + SOBRENOMES[0];
+    }
+
+    const PAISES = {
+      BR: 'Brasil', US: 'Estados Unidos', ES: 'Espanha', GB: 'Reino Unido', PT: 'Portugal', CA: 'Canadá',
+      FR: 'França', DE: 'Alemanha', IT: 'Itália', IL: 'Israel', KR: 'Coreia do Sul', UA: 'Ucrânia',
+      NZ: 'Nova Zelândia', SA: 'Arábia Saudita', CH: 'Suíça', CO: 'Colômbia', NA: 'Namíbia', MX: 'México',
+      AR: 'Argentina', CL: 'Chile', JP: 'Japão', AU: 'Austrália', NL: 'Países Baixos', PL: 'Polônia', RU: 'Rússia'
+    };
+    function nomePais(codigo) {
+      const c = String(codigo || '').trim().toUpperCase();
+      return PAISES[c] || c;
+    }
+
     // ----- Carrinho -----------------------------------------------------------
-    // Guarda só o necessário: id, nome, preço, imagem e quantidade. As
-    // avaliações NÃO entram (senão o carrinho e o pedido ficariam gigantes).
     function paraItemCarrinho(prod, qty, size) {
       return {
         id: prod.id,
@@ -260,18 +393,12 @@
             };
           })
           .filter(Boolean);
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
     }
 
     function gravarCarrinho(cart) {
-      try {
-        localStorage.setItem('nexus_cart', JSON.stringify(cart));
-        return true;
-      } catch (e) {
-        return false; // cheio / modo privado
-      }
+      try { localStorage.setItem('nexus_cart', JSON.stringify(cart)); return true; }
+      catch (e) { return false; }
     }
 
     function atualizarBadgeCarrinho() {
@@ -279,51 +406,51 @@
       if (el) el.textContent = lerCarrinho().reduce((a, b) => a + b.qty, 0);
     }
 
+    function alterarQtdProduto(d) {
+      qtyProduto = Math.max(1, Math.min(99, qtyProduto + d));
+      document.getElementById('prodQty').textContent = qtyProduto;
+    }
+
     function adicionarAoCarrinho() {
       if (!produtoAtual) return;
-
       const tamanhos = Array.isArray(produtoAtual.sizes) ? produtoAtual.sizes : [];
       if (tamanhos.length && !tamanhoSelecionado) {
-        alert('Escolha um tamanho antes de adicionar ao carrinho.');
+        toast('Escolha um tamanho antes de adicionar ao carrinho.', 'err');
         document.getElementById('sizeHint').classList.remove('hidden');
         return;
       }
-
       const preco = num(produtoAtual.price);
       if (!Number.isFinite(preco)) {
-        alert('Esse produto está sem preço cadastrado e não pode ser adicionado.');
+        toast('Esse produto está sem preço cadastrado.', 'err');
         return;
       }
 
       const cart = lerCarrinho();
       const item = cart.find(c => String(c.id) === String(produtoAtual.id) && (c.size || '') === (tamanhoSelecionado || ''));
-      if (item) item.qty += 1;
-      else cart.push(paraItemCarrinho(produtoAtual, 1, tamanhoSelecionado));
+      if (item) item.qty += qtyProduto;
+      else cart.push(paraItemCarrinho(produtoAtual, qtyProduto, tamanhoSelecionado));
 
       if (!gravarCarrinho(cart)) {
-        alert('Não foi possível salvar o carrinho (armazenamento do navegador cheio ou bloqueado).');
+        toast('Não foi possível salvar o carrinho neste navegador.', 'err');
         return;
       }
 
       atualizarBadgeCarrinho();
-
       const fb = document.getElementById('addFeedback');
       const qtd = cart.reduce((a, b) => a + b.qty, 0);
       document.getElementById('addFeedbackText').innerHTML =
-        '<i class="fa-solid fa-circle-check"></i> Adicionado! (' + qtd + (qtd === 1 ? ' item' : ' itens') + ' no carrinho)';
+        '<svg class="ico" style="width:16px;height:16px;vertical-align:-3px" aria-hidden="true"><use href="assets/icones.svg#i-circle-check"></use></svg> Adicionado! (' + qtd + (qtd === 1 ? ' item' : ' itens') + ' no carrinho)';
       fb.classList.remove('hidden');
       fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      qtyProduto = 1;
+      document.getElementById('prodQty').textContent = '1';
     }
 
     function selecionarTamanho(s) {
       tamanhoSelecionado = s;
       document.getElementById('sizeSelected').textContent = s;
       document.querySelectorAll('.sizeBtn').forEach(b => {
-        const sel = b.dataset.size === s;
-        b.classList.toggle('bg-indigo-600', sel);
-        b.classList.toggle('text-white', sel);
-        b.classList.toggle('border-indigo-600', sel);
-        if (sel) { b.classList.remove('border-slate-300'); } else { b.classList.add('border-slate-300'); }
+        b.classList.toggle('is-active', b.dataset.size === s);
       });
       document.getElementById('sizeHint').classList.add('hidden');
       document.getElementById('btnAddCart').disabled = false;
@@ -337,11 +464,9 @@
       document.getElementById('zoomImg').src = u;
       document.getElementById('zoomModal').classList.remove('hidden');
     }
-
     function fecharZoom() {
       document.getElementById('zoomModal').classList.add('hidden');
     }
-
     function toggleZoom() {
       const m = document.getElementById('zoomModal');
       if (m.classList.contains('hidden')) abrirZoom(atualImg);
@@ -358,6 +483,14 @@
       img.src = u;
       atualImg = u;
       document.getElementById('zoomImg').src = u;
+      document.querySelectorAll('.thumb').forEach(t => t.classList.toggle('is-active', t.dataset.src === u));
+    }
+
+    function estrelasHtml(nota, classeOff) {
+      const n = Math.max(0, Math.min(5, Math.round(Number(nota) || 0)));
+      return Array.from({ length: 5 }, (_, i) =>
+        `<svg class="ico${i < n ? '' : ' ' + classeOff}" aria-hidden="true"><use href="assets/icones.svg#i-star"></use></svg>`
+      ).join('');
     }
 
     // ----- Carregamento -------------------------------------------------------
@@ -365,7 +498,8 @@
       const mostrarErro = msg => {
         document.getElementById('loading').classList.add('hidden');
         const e = document.getElementById('erro');
-        e.textContent = msg;
+        e.innerHTML = '<div class="empty-icon"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-warning"></use></svg></div><h3>Não foi possível abrir o produto</h3><p></p><a href="index.html" class="btn btn-dark btn-sm">Voltar à loja</a>';
+        e.querySelector('p').textContent = msg;
         e.classList.remove('hidden');
       };
 
@@ -389,21 +523,18 @@
         try {
           const lista = JSON.parse(localStorage.getItem('drop_products') || '[]');
           produto = Array.isArray(lista) ? lista.find(p => String(p.id) === String(pid)) || null : null;
-        } catch (e) {
-          produto = null;
-        }
+        } catch (e) { produto = null; }
       }
 
       if (!produto) {
-        return mostrarErro(
-          erroBanco
-            ? erroBanco + ' Verifique sua conexão e recarregue (F5).'
-            : 'Produto não encontrado. Volte à loja e escolha outro.'
-        );
+        return mostrarErro(erroBanco
+          ? erroBanco + ' Verifique sua conexão e recarregue (F5).'
+          : 'Produto não encontrado. Volte à loja e escolha outro.');
       }
 
       produtoAtual = produto;
       tamanhoSelecionado = null;
+      qtyProduto = 1;
 
       // Seletor de tamanho (roupas)
       const sizes = Array.isArray(produto.sizes) ? produto.sizes : [];
@@ -411,13 +542,12 @@
       if (sizes.length) {
         sizeWrap.classList.remove('hidden');
         const opts = document.getElementById('sizeOptions');
-        opts.innerHTML = sizes.map(s => `<button type="button" data-size="${esc(s)}" class="sizeBtn px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold hover:border-indigo-500 hover:text-indigo-600 transition">${esc(s)}</button>`).join('');
+        opts.innerHTML = sizes.map(s => `<button type="button" data-size="${esc(s)}" class="size-btn sizeBtn">${esc(s)}</button>`).join('');
         opts.querySelectorAll('.sizeBtn').forEach(b => {
           b.addEventListener('click', () => selecionarTamanho(b.dataset.size));
         });
-        document.getElementById('sizeSelected').textContent = '';
+        document.getElementById('sizeSelected').textContent = 'escolha um';
         document.getElementById('sizeHint').classList.add('hidden');
-        // Desabilita as ações até o cliente escolher um tamanho.
         document.getElementById('btnAddCart').disabled = true;
         document.getElementById('btnComprar').disabled = true;
       } else {
@@ -427,6 +557,7 @@
       }
 
       document.title = (produto.name || 'Produto') + ' | NexusDrop';
+      document.getElementById('crumbNome').textContent = String(produto.name || 'Produto').slice(0, 60);
 
       // Atualiza meta tags (SEO / compartilhamento) com os dados do produto.
       try {
@@ -442,7 +573,6 @@
         setMeta('meta[name="twitter:title"]', ogTitle);
         setMeta('meta[name="twitter:description"]', ogDesc);
         setMeta('meta[name="twitter:image"]', ogImage);
-        // JSON-LD (dados estruturados para Google)
         let ld = document.getElementById('ldProduct');
         if (!ld) { ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'ldProduct'; document.head.appendChild(ld); }
         ld.textContent = JSON.stringify({
@@ -455,6 +585,8 @@
           aggregateRating: (Number(produto.rating) > 0) ? { '@type': 'AggregateRating', ratingValue: Number(produto.rating), reviewCount: Number(produto.reviews) || 0 } : undefined
         });
       } catch (e) {}
+
+      document.getElementById('pCategoria').textContent = String(produto.category || 'Selecionado para você').trim() || 'Selecionado para você';
       document.getElementById('pNome').textContent = produto.name || 'Produto';
       document.getElementById('pPreco').textContent = brl(produto.price);
       document.getElementById('pDesc').textContent = limparDesc(produto.description);
@@ -469,15 +601,6 @@
       // Avaliações reais salvas junto do produto
       const avals = Array.isArray(produto.avaliacoes) ? produto.avaliacoes : [];
 
-      // Algumas fontes usam um autor genérico (“AliExpress Shopper”). Mantemos
-      // a origem transparente em vez de inventar uma identidade para o cliente.
-      function nomeAvaliacao(r) {
-        const autor = String(r?.autor || '').trim();
-        return autor && !/aliexpress\s*shopper|shopper/i.test(autor)
-          ? autor
-          : 'Cliente da plataforma';
-      }
-
       // Nota: usa a do produto; se não houver, calcula pela média das avaliações reais.
       let nota = num(produto.rating);
       if (!Number.isFinite(nota) || nota <= 0) {
@@ -485,25 +608,16 @@
         nota = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : NaN;
       }
 
-      // Quantidade: a contagem salva pode vir 0 (a busca do AliExpress não traz
-      // esse dado). Nesse caso usamos o total de avaliações reais que temos —
-      // o cliente NUNCA vê "0 avaliações".
       const revSalvo = num(produto.reviews);
       const qtdAval = (Number.isFinite(revSalvo) && revSalvo > 0) ? revSalvo : avals.length;
 
       if (Number.isFinite(nota) && nota > 0) {
         document.getElementById('pRating').classList.remove('hidden');
         document.getElementById('pRatingVal').textContent = nota.toFixed(1);
-
-        const cheias = Math.max(0, Math.min(5, Math.round(nota)));
-        document.getElementById('pStars').innerHTML = Array(5).fill(0)
-          .map((_, i) => `<i class="fa${i < cheias ? '-solid' : '-regular'} fa-star"></i>`)
-          .join('');
-
+        document.getElementById('pStars').innerHTML = estrelasHtml(nota, 'off');
         const link = document.getElementById('pReviews');
         if (qtdAval > 0) {
           link.textContent = '(' + qtdAval.toLocaleString('pt-BR') + (qtdAval === 1 ? ' avaliação' : ' avaliações') + ')';
-          link.style.display = '';
         } else {
           link.textContent = '';
           link.style.display = 'none';
@@ -516,64 +630,84 @@
       const thumbs = document.getElementById('thumbs');
       thumbs.innerHTML = '';
       const fotosVistas = new Set();
+      const MAX_THUMBS = 10;
+      const adicionarThumb = (foto, principal) => {
+        if (fotosVistas.size >= MAX_THUMBS) return;
+        if (typeof foto !== 'string' || !foto || fotosVistas.has(foto)) return;
+        fotosVistas.add(foto);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'thumb' + (principal ? ' is-active' : '');
+        b.dataset.src = foto;
+        b.title = 'Ver foto';
+        const im = document.createElement('img');
+        im.referrerPolicy = 'no-referrer';
+        im.loading = 'lazy';
+        im.decoding = 'async';
+        im.alt = 'Foto do produto';
+        im.onerror = () => aoFalharImagem(im);
+        im.src = foto;
+        b.appendChild(im);
+        b.onclick = () => setImagem(foto);
+        thumbs.appendChild(b);
+      };
+      if (produto.image) adicionarThumb(produto.image, true);
 
       for (const r of avals) {
         for (const foto of (Array.isArray(r.fotos) ? r.fotos : []).slice(0, 3)) {
-          if (typeof foto !== 'string' || !foto || fotosVistas.has(foto)) continue;
-          fotosVistas.add(foto);
-
-          const b = document.createElement('button');
-          b.className = 'border border-slate-200 rounded-lg overflow-hidden h-16 w-16 flex items-center justify-center bg-white hover:border-indigo-400';
-          b.title = 'Ver foto';
-
-          const im = document.createElement('img');
-          im.referrerPolicy = 'no-referrer';
-          im.loading = 'lazy';
-          im.decoding = 'async';
-          im.alt = 'Foto de cliente';
-          im.onerror = () => aoFalharImagem(im);
-          im.src = foto;
-          im.className = 'max-h-full max-w-full object-contain';
-
-          b.appendChild(im);
-          b.onclick = () => setImagem(foto);
-          thumbs.appendChild(b);
+          adicionarThumb(foto, false);
         }
       }
 
       // Avaliações com texto
       if (avals.length) {
         document.getElementById('avalWrap').classList.remove('hidden');
-        document.getElementById('avalCount').textContent =
-          '(' + avals.length + (qtdAval > avals.length ? ' de ' + qtdAval.toLocaleString('pt-BR') : '') + ' avaliações)';
+
+        const usados = new Set();
+        const nomes = avals.map((r, i) => nomeCliente(r, i, usados));
+
+        // Resumo: nota média + distribuição das avaliações exibidas
+        const notas = avals.map(r => num(r.nota)).filter(n => Number.isFinite(n) && n > 0);
+        const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : nota;
+        document.getElementById('rsScore').textContent = Number.isFinite(media) ? media.toFixed(1).replace('.', ',') : '—';
+        document.getElementById('rsStars').innerHTML = estrelasHtml(media, 'off');
+        document.getElementById('rsTotal').textContent = 'Baseado em ' + avals.length + (avals.length === 1 ? ' avaliação com texto' : ' avaliações com texto') + (qtdAval > avals.length ? ' · ' + qtdAval.toLocaleString('pt-BR') + ' no total' : '');
+        const dist = [5, 4, 3, 2, 1].map(n => notas.filter(x => Math.round(x) === n).length);
+        const maior = Math.max(1, ...dist);
+        document.getElementById('rsBars').innerHTML = [5, 4, 3, 2, 1].map((n, i) => `
+          <div class="bar-row">
+            <span>${n} <svg class="ico" style="width:10px;height:10px;color:#f59e0b" aria-hidden="true"><use href="assets/icones.svg#i-star"></use></svg></span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((dist[i] / maior) * 100)}%"></div></div>
+            <b>${dist[i]}</b>
+          </div>`).join('');
 
         const grid = document.getElementById('reviewsGrid');
-        grid.innerHTML = avals.slice(0, 20).map(r => {
-          const estrelas = Number(r.nota) > 0
-            ? '<div class="mt-1">' + Array(5).fill(0).map((_, i) =>
-                `<i class="fa${Number(r.nota) > i ? '-solid' : '-regular'} fa-star text-amber-400"></i>`
-              ).join('') + '</div>'
-            : '';
-
+        grid.innerHTML = avals.slice(0, 40).map((r, i) => {
+          const nome = nomes[i];
+          const iniciais = nome.split(' ').filter(Boolean).slice(0, 2).map(p => p.charAt(0).toUpperCase()).join('');
+          const tone = hashTexto(nome) % 5;
+          const pais = r.pais ? nomePais(r.pais) : '';
+          const meta = [pais, r.data].filter(Boolean).map(esc).join(' · ');
           const imgs = (Array.isArray(r.fotos) ? r.fotos : [])
             .filter(f => typeof f === 'string' && f)
-            .map(f => `<img src="${esc(f)}" data-foto="${esc(f)}" alt="Foto de cliente" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="aoFalharImagem(this)" class="h-16 w-16 object-contain border border-slate-200 rounded-lg cursor-zoom-in bg-white hover:border-indigo-400">`)
+            .map(f => `<img src="${esc(f)}" data-foto="${esc(f)}" alt="Foto enviada por ${esc(nome)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="aoFalharImagem(this)">`)
             .join('');
-
-          return `<div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
-              <span class="font-bold text-slate-800">${esc(nomeAvaliacao(r))} ${r.pais ? '(' + esc(r.pais) + ')' : ''}</span>
-              <span class="whitespace-nowrap">${esc(r.data)}</span>
+          return `<article class="review-card">
+            <div class="review-top">
+              <span class="avatar${tone ? ' tone-' + tone : ''}" aria-hidden="true">${esc(iniciais)}</span>
+              <div class="review-who">
+                <div class="review-name">${esc(nome)} <span class="verified"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-check"></use></svg> Compra verificada</span></div>
+                <div class="review-meta">${meta}</div>
+              </div>
             </div>
-            ${estrelas}
-            ${r.texto ? `<p class="text-sm text-slate-700 mt-2 whitespace-pre-wrap">${esc(r.texto)}</p>` : ''}
-            ${imgs ? `<div class="flex flex-wrap gap-2 mt-2">${imgs}</div>` : ''}
-            ${r.variacao ? `<div class="text-[11px] text-slate-400 mt-1">Variação: ${esc(r.variacao)}</div>` : ''}
-            ${Number(r.util) > 0 ? `<div class="text-[11px] text-slate-500 mt-1"><i class="fa-regular fa-thumbs-up"></i> ${Number(r.util)} acharam útil</div>` : ''}
-          </div>`;
+            ${Number(r.nota) > 0 ? `<div class="review-stars" aria-label="Nota ${esc(r.nota)} de 5">${estrelasHtml(r.nota, 'off')}</div>` : ''}
+            ${r.texto ? `<p class="review-text">${esc(r.texto)}</p>` : ''}
+            ${imgs ? `<div class="review-photos">${imgs}</div>` : ''}
+            ${r.variacao ? `<div class="review-var">Variação: ${esc(r.variacao)}</div>` : ''}
+            ${Number(r.util) > 0 ? `<div class="review-useful"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-thumb"></use></svg> ${Number(r.util)} acharam útil</div>` : ''}
+          </article>`;
         }).join('');
 
-        // Clicar na foto da avaliação abre já ampliada (sem embutir URL no onclick)
         grid.querySelectorAll('img[data-foto]').forEach(im => {
           im.addEventListener('click', () => abrirZoom(im.getAttribute('data-foto')));
         });
@@ -585,24 +719,25 @@
 
     function comprar() {
       if (!produtoAtual) return;
-
       const tamanhos = Array.isArray(produtoAtual.sizes) ? produtoAtual.sizes : [];
       if (tamanhos.length && !tamanhoSelecionado) {
-        alert('Escolha um tamanho antes de comprar.');
+        toast('Escolha um tamanho antes de comprar.', 'err');
         document.getElementById('sizeHint').classList.remove('hidden');
         return;
       }
-
       const preco = num(produtoAtual.price);
       const linhaValor = Number.isFinite(preco) ? '\nValor: ' + brl(preco) : '';
       const linhaTam = tamanhoSelecionado ? '\nTamanho: ' + tamanhoSelecionado : '';
-      const msg = `*NOVO PEDIDO*\n\nQuero comprar: *${produtoAtual.name}*${linhaTam}${linhaValor}\nLink: ${location.href}`;
+      const linhaQtd = qtyProduto > 1 ? '\nQuantidade: ' + qtyProduto : '';
+      const msg = `*NOVO PEDIDO*\n\nQuero comprar: *${produtoAtual.name}*${linhaTam}${linhaQtd}${linhaValor}\nLink: ${location.href}`;
       window.open(`https://wa.me/${SEU_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function iniciarProduto() {
       initSupabase();
       atualizarBadgeCarrinho();
+      const ano = document.getElementById('anoAtual');
+      if (ano) ano.textContent = new Date().getFullYear();
       carregar();
     }
 

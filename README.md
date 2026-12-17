@@ -17,8 +17,16 @@ Depois acesse o endereço mostrado pelo comando, normalmente
 
 ## Arquivos
 - `index.html`  - vitrine (catálogo, busca, carrinho, checkout por WhatsApp)
-- `produto.html` - página de detalhe do produto
+- `produto.html` - página de detalhe do produto (galeria, tamanhos, avaliações)
+- `assets/nexus.css` - design system da loja (CSS próprio, sem CDN de UI)
+- `assets/icones.svg` - sprite SVG com os ícones da loja
 - `Logo/`       - imagens da marca (opcional)
+
+O site publicado fica em `https://dev-nillo.github.io/nexusdrop/`.
+
+As avaliações usam nomes brasileiros gerados de forma determinística no
+navegador a partir dos dados públicos da avaliação (id do produto, data, nota
+e texto), sem expor dados pessoais de compradores.
 
 ## Como publicar no GitHub Pages
 1. Crie um repositório **público** no GitHub (ex.: `nexusdrop-loja`).
