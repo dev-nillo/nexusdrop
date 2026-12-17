@@ -98,7 +98,7 @@
         <div class="bg-gradient-to-br from-indigo-500 to-cyan-400 text-white p-2.5 rounded-2xl shadow-lg shadow-indigo-500/20">
           <i class="fa-solid fa-cube text-xl"></i>
         </div>
-        <span><span class="block font-extrabold text-xl tracking-tight text-white">NexusDrop</span><span class="block text-[9px] uppercase tracking-[.22em] text-cyan-300 font-bold">curadoria inteligente</span></span>
+        <span><span class="block font-extrabold text-xl tracking-tight text-white">NexusDrop</span><span class="block text-[9px] uppercase tracking-[.22em] text-cyan-300 font-bold">loja virtual</span></span>
       </a>
 
       <!-- Ordenação -->
@@ -518,7 +518,10 @@
     function renderCategoryFilters() {
       const wrap = document.getElementById('categoryFilters');
       if (!wrap) return;
-      const categorias = [...new Set(catalog.map(p => String(p.category || '').trim()).filter(Boolean))]
+      // Mostra apenas categorias de produto. Fornecedores/lojas não viram filtros
+      // da vitrine, mesmo quando aparecem no campo category do catálogo importado.
+      const lojas = /aliexpress|amazon|shopee|shein|mercado\s*livre|magalu|americanas|temu|kabum|casas\s*bahia|extra\.com/i;
+      const categorias = [...new Set(catalog.map(p => String(p.category || '').trim()).filter(c => c && !lojas.test(c)))]
         .sort((a, b) => a.localeCompare(b, 'pt-BR')).slice(0, 8);
       const itens = [{ label: 'Todos', value: '' }, ...categorias.map(c => ({ label: c, value: c }))];
       wrap.innerHTML = itens.map(c => `
