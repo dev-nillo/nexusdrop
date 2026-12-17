@@ -194,14 +194,29 @@
     // aceita 129.9, "129,90", "129" — e devolve NaN quando é lixo
     function num(v) {
       if (v === null || v === undefined) return NaN;
-      if (typeof v === 'number') return v;
-      const s = String(v).trim().replace(',', '.');
-      return s ? Number(s) : NaN;
+      if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
+      let s = String(v).trim().replace(/[^0-9,.-]/g, '');
+      if (!s) return NaN;
+      const ultimaVirgula = s.lastIndexOf(',');
+      const ultimoPonto = s.lastIndexOf('.');
+      if (ultimaVirgula >= 0 && ultimoPonto >= 0) {
+        if (ultimaVirgula > ultimoPonto) s = s.replace(/\./g, '').replace(',', '.');
+        else s = s.replace(/,/g, '');
+      } else if (ultimaVirgula >= 0) {
+        const casas = s.length - ultimaVirgula - 1;
+        s = casas === 1 || casas === 2 ? s.replace(',', '.') : s.replace(/,/g, '');
+      } else if (/^-?\d{1,3}(?:\.\d{3})+$/.test(s)) {
+        s = s.replace(/\./g, '');
+      }
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
     }
 
     function brl(v) {
       const n = num(v);
-      return Number.isFinite(n) ? 'R$ ' + n.toFixed(2) : 'Preço indisponível';
+      return Number.isFinite(n)
+        ? n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+        : 'Preço indisponível';
     }
 
     // Falha de imagem (CDN bloqueando ou produto removido) não quebra o layout.

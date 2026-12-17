@@ -191,19 +191,45 @@
   <script>
     let cart = [];
     let catalog = []; // produtos carregados na vitrine (fonte do carrinho)
-    let currentUser = JSON.parse(localStorage.getItem('nexus_user') || 'null');
+
+    function lerUsuarioSalvo() {
+      try {
+        const salvo = JSON.parse(localStorage.getItem('nexus_user') || 'null');
+        return salvo && typeof salvo === 'object' ? salvo : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let currentUser = lerUsuarioSalvo();
 
     // aceita 129.9, "129,90", "129" — e devolve NaN quando é lixo
     function num(v) {
       if (v === null || v === undefined) return NaN;
       if (typeof v === 'number') return v;
-      const s = String(v).trim().replace(',', '.');
-      return s ? Number(s) : NaN;
+      let s = String(v).trim().replace(/[^0-9,.-]/g, '');
+      if (!s) return NaN;
+      const ultimaVirgula = s.lastIndexOf(',');
+      const ultimoPonto = s.lastIndexOf('.');
+      if (ultimaVirgula >= 0 && ultimoPonto >= 0) {
+        // 1.299,90 (BR) ou 1,299.90 (US)
+        if (ultimaVirgula > ultimoPonto) s = s.replace(/\./g, '').replace(',', '.');
+        else s = s.replace(/,/g, '');
+      } else if (ultimaVirgula >= 0) {
+        const casas = s.length - ultimaVirgula - 1;
+        s = casas === 1 || casas === 2 ? s.replace(',', '.') : s.replace(/,/g, '');
+      } else if (/^-?\d{1,3}(?:\.\d{3})+$/.test(s)) {
+        s = s.replace(/\./g, '');
+      }
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
     }
 
     function brl(v) {
       const n = num(v);
-      return 'R$ ' + (Number.isFinite(n) ? n.toFixed(2) : '0,00');
+      return Number.isFinite(n)
+        ? n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+        : 'R$ 0,00';
     }
 
     // Item do carrinho guarda só o necessário: id, nome, preço, imagem e qtd.
@@ -250,8 +276,8 @@
     }
 
     function checkUserUI() {
-      if (currentUser) {
-        document.getElementById('userNameDisplay').innerText = `Olá, ${currentUser.name.split(' ')[0]}`;
+      if (currentUser && currentUser.name) {
+        document.getElementById('userNameDisplay').innerText = `Olá, ${String(currentUser.name).split(' ')[0]}`;
       }
     }
 
@@ -265,11 +291,19 @@
 
     function saveQuickUser(e) {
       e.preventDefault();
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const email = document.getElementById('custEmail').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      if (name.length < 2) return alert('Informe seu nome completo.');
+      if (phone.replace(/\D/g, '').length < 10) return alert('Informe um WhatsApp válido.');
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('Informe um e-mail válido ou deixe o campo vazio.');
+      if (address.length < 5) return alert('Informe um endereço para a entrega.');
       currentUser = {
-        name: document.getElementById('custName').value,
-        phone: document.getElementById('custPhone').value,
-        email: document.getElementById('custEmail').value,
-        address: document.getElementById('custAddress').value
+        name,
+        phone,
+        email,
+        address
       };
       localStorage.setItem('nexus_user', JSON.stringify(currentUser));
       checkUserUI();
@@ -531,8 +565,8 @@
       toggleCartModal();
     }
 
-    function removerDoCarrinho(id) {
-      cart = cart.filter(c => String(c.id) !== String(id));
+    function removerDoCarrinho(id, size) {
+      cart = cart.filter(c => !(String(c.id) === String(id) && (c.size || '') === (size || '')));
       updateCart();
     }
 
@@ -553,7 +587,7 @@
             <div class="flex-1">
               <p class="font-bold text-slate-800">${esc(i.name)}${i.size ? ` <span class="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">Tam: ${esc(i.size)}</span>` : ''}</p>
               <p class="text-indigo-600 font-bold">${brl(i.price)} x ${i.qty}</p>
-              <button data-id="${esc(i.id)}" class="removerItem text-[11px] text-red-400 hover:text-red-600 hover:underline mt-0.5">
+              <button type="button" data-id="${esc(i.id)}" data-size="${esc(i.size || '')}" aria-label="Remover ${esc(i.name)}" class="removerItem text-[11px] text-red-400 hover:text-red-600 hover:underline mt-0.5">
                 <i class="fa-solid fa-trash"></i> remover
               </button>
             </div>
@@ -561,7 +595,7 @@
         `).join('');
         // O id vai no data-id (nunca dentro do onclick) para não quebrar com nomes/ids estranhos.
         itemsDiv.querySelectorAll('button.removerItem').forEach(b => {
-          b.addEventListener('click', () => removerDoCarrinho(b.dataset.id));
+          b.addEventListener('click', () => removerDoCarrinho(b.dataset.id, b.dataset.size));
         });
       }
 
@@ -642,7 +676,7 @@
 
       // Fallback: WhatsApp (sempre funciona, mesmo sem Mercado Pago)
       if (!pagamentoCriado) {
-        window.open('https://wa.me/' + SEU_WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank');
+        window.open('https://wa.me/' + SEU_WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
       }
       cart = [];
       updateCart();

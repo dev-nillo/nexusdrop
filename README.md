@@ -1,6 +1,19 @@
-# NexusDrop - Vitrine da Loja
+# NexusDrop — Vitrine da Loja
 
-Site estático (HTML) da loja, com o banco de dados no Supabase.
+Site estático (HTML) da loja, com catálogo e pedidos no Supabase.
+
+## Desenvolvimento local
+
+Abra a pasta em um servidor HTTP local (evite abrir os HTML diretamente com
+`file://`, pois módulos externos, o Supabase e o service worker podem ser
+bloqueados pelo navegador). Com Node.js instalado:
+
+```bash
+npx serve .
+```
+
+Depois acesse o endereço mostrado pelo comando, normalmente
+`http://localhost:3000`.
 
 ## Arquivos
 - `index.html`  - vitrine (catálogo, busca, carrinho, checkout por WhatsApp)
@@ -22,6 +35,14 @@ Site estático (HTML) da loja, com o banco de dados no Supabase.
 4. Em *Source*, escolha **Deploy from a branch** > branch **main** > pasta **/(root)** > **Save**.
 5. Em ~1 minuto o site fica em:
    `https://SEU-USUARIO.github.io/nexusdrop-loja/`
+
+## Comportamento offline e dados
+
+- O catálogo e o carrinho usam cache local para a primeira pintura da página.
+- Pedidos são gravados no Supabase quando a rede está disponível e continuam
+  sendo enviados por WhatsApp como canal de contingência.
+- A chave publicada no HTML é uma chave pública do Supabase. Nunca coloque
+  `service_role`, tokens de pagamento ou outras chaves privadas neste projeto.
 
 ## Importante
 - O painel de administração (**admin/**) e o código do servidor (**api/**)
