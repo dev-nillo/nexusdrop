@@ -39,7 +39,22 @@
   <!-- SDK do Supabase entra com `defer`: não segura a pintura da página -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    :root { color-scheme: light; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; background: #f8fafc; }
+    ::selection { background: #c7d2fe; color: #312e81; }
+    button, a, input, select { -webkit-tap-highlight-color: transparent; }
+    .hero-glow { background: radial-gradient(circle at 15% 20%, rgba(129,140,248,.45), transparent 35%), radial-gradient(circle at 85% 0%, rgba(34,211,238,.25), transparent 30%); }
+    .hero-grid { background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 28px 28px; }
+    .glass-card { background: rgba(255,255,255,.78); backdrop-filter: blur(14px); }
+    .product-card { transform: translateY(0); }
+    .product-card:hover { transform: translateY(-4px); }
+    .product-card img { transition: transform .35s ease; }
+    .product-card:hover img { transform: scale(1.04); }
+    .category-chip[aria-pressed="true"] { background: #4f46e5; color: #fff; border-color: #4f46e5; box-shadow: 0 8px 20px rgba(79,70,229,.2); }
+    .skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f8fafc 37%, #e2e8f0 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; }
+    @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     /* Cards fora da tela não custam pintura (economiza CPU no celular) */
     .cv-card { content-visibility: auto; contain-intrinsic-size: auto 420px; }
     /* Mobile: alvos de toque confortáveis e espaçamento compacto */
@@ -47,6 +62,7 @@
       .cv-card { contain-intrinsic-size: auto 360px; }
       button, a { min-height: 40px; }
       #btnVerMais { width: 100%; }
+      .hero-title { font-size: 2rem; line-height: 1.08; }
     }
   </style>
 </head>
@@ -71,23 +87,23 @@
   </script>
 
   <!-- Topbar -->
-  <div class="bg-indigo-600 text-white text-center py-2 text-xs font-bold">
-    🚀 FRETE GRÁTIS PARA TODO O BRASIL | DESCONTO NO PIX
+  <div class="bg-slate-950 text-slate-200 text-center py-2 text-[11px] sm:text-xs font-bold tracking-wide">
+    <span class="text-cyan-300">✦</span> FRETE GRÁTIS PARA TODO O BRASIL <span class="mx-1 text-slate-500">•</span> DESCONTO NO PIX
   </div>
 
   <!-- Header -->
-  <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-xl">
+  <header class="bg-slate-950/95 backdrop-blur-xl text-white sticky top-0 z-40 border-b border-white/10 shadow-xl shadow-slate-950/10">
     <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <div class="bg-indigo-600 text-white p-2 rounded-xl">
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0" aria-label="NexusDrop início">
+        <div class="bg-gradient-to-br from-indigo-500 to-cyan-400 text-white p-2.5 rounded-2xl shadow-lg shadow-indigo-500/20">
           <i class="fa-solid fa-cube text-xl"></i>
         </div>
-        <span class="font-extrabold text-2xl tracking-tight text-white">NexusDrop</span>
-      </div>
+        <span><span class="block font-extrabold text-xl tracking-tight text-white">NexusDrop</span><span class="block text-[9px] uppercase tracking-[.22em] text-cyan-300 font-bold">curadoria inteligente</span></span>
+      </a>
 
       <!-- Ordenação -->
       <div class="order-4 w-full sm:order-none sm:w-auto">
-        <select id="ordemLoja" onchange="onOrdem(this.value)" class="w-full sm:w-auto bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition">
+        <select id="ordemLoja" onchange="onOrdem(this.value)" aria-label="Ordenar produtos" class="w-full sm:w-auto bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition">
           <option value="relevancia">Ordenar: Relevância</option>
           <option value="preco_desc">Preço: maior → menor</option>
           <option value="preco_asc">Preço: menor → maior</option>
@@ -102,7 +118,7 @@
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
           <input type="search" id="buscaLoja" oninput="onBusca(this.value)" autocomplete="off"
             placeholder="O que você procura? Ex: fone bluetooth"
-            class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-9 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition">
           <button type="button" onclick="limparBusca()" id="buscaLimpar" title="Limpar busca"
             class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition">
             <i class="fa-solid fa-xmark"></i>
@@ -126,11 +142,39 @@
 
   <!-- Catálogo -->
   <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full">
-    <div class="flex items-center justify-between flex-wrap gap-2 mb-6">
-      <h1 class="text-2xl font-bold text-slate-900">Produtos em Destaque</h1>
-      <p id="buscaStatus" class="hidden text-sm text-slate-500"></p>
+    <section class="hero-glow hero-grid relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 text-white p-6 sm:p-10 mb-8 shadow-2xl shadow-indigo-950/15">
+      <div class="relative z-10 max-w-2xl">
+        <span class="inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[.16em] text-cyan-200"><i class="fa-solid fa-sparkles"></i> novidades toda semana</span>
+        <h1 class="hero-title mt-4 text-4xl sm:text-5xl font-black tracking-tight">Encontre algo que combina com você.</h1>
+        <p class="mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-slate-300">Produtos escolhidos para facilitar sua rotina, com ofertas especiais, compra simples e atendimento pelo WhatsApp.</p>
+        <div class="mt-6 flex flex-wrap gap-3 text-xs font-bold text-slate-200">
+          <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2"><i class="fa-solid fa-shield-halved text-emerald-300"></i> Compra segura</span>
+          <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2"><i class="fa-solid fa-truck-fast text-cyan-300"></i> Envio nacional</span>
+          <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2"><i class="fa-brands fa-whatsapp text-emerald-300"></i> Suporte rápido</span>
+        </div>
+      </div>
+      <div class="absolute -right-16 -bottom-24 hidden h-72 w-72 rounded-full border-[26px] border-cyan-300/10 sm:block"></div>
+      <div class="absolute right-14 top-10 hidden h-16 w-16 rotate-12 rounded-2xl border border-white/10 bg-white/5 sm:block"></div>
+    </section>
+
+    <section class="glass-card -mt-1 mb-8 rounded-2xl border border-slate-200/80 p-4 shadow-sm sm:p-5">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="text-sm font-extrabold text-slate-900">Explore por categoria</p>
+          <p class="text-xs text-slate-500">Use a busca ou escolha um tema para encontrar mais rápido.</p>
+        </div>
+        <div id="categoryFilters" class="flex gap-2 overflow-x-auto pb-1" aria-label="Categorias de produtos"></div>
+      </div>
+    </section>
+
+    <div class="flex items-end justify-between flex-wrap gap-2 mb-5">
+      <div>
+        <h2 class="text-2xl font-black tracking-tight text-slate-900">Produtos em destaque</h2>
+        <p id="catalogCount" class="mt-1 text-xs font-semibold text-slate-500">Carregando catálogo...</p>
+      </div>
+      <p id="buscaStatus" class="hidden rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700"></p>
     </div>
-    <div id="storeProductsGrid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6"></div>
+    <div id="storeProductsGrid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6" aria-live="polite"></div>
   </main>
 
   <!-- Modal Cadastro Rápido -->
@@ -326,6 +370,7 @@
 
       // 2) Busca a lista atualizada no banco (paginado — Supabase limita a 1000 por chamada).
       let products = [];
+      erroCatalogo = '';
       if (initSupabase()) {
         try {
           const COLS = 'id,name,price,image,description,category,rating,reviews,sizes,supplier';
@@ -340,6 +385,7 @@
             let d = [];
             if (error) {
               const alt = await supabaseClient.from('products').select('*').range(from, from + PAGE - 1);
+              if (alt.error) throw alt.error;
               d = alt.data || [];
             } else {
               d = data || [];
@@ -351,24 +397,34 @@
           }
           if (products.length === 0) products = [];
         } catch (e) {
+          erroCatalogo = String(e?.message || e || 'não foi possível acessar o catálogo');
           products = [];
         }
+      } else {
+        erroCatalogo = 'O cliente do catálogo não carregou.';
       }
 
       // 3) Sem resposta do servidor? Mantém o que já está na tela (cache).
-      if (products.length === 0) return;
+      if (products.length === 0) {
+        renderCategoryFilters();
+        if (catalog.length === 0) renderGrid();
+        return;
+      }
 
       catalog = products;
       // Guarda para a próxima visita abrir instantaneamente.
       try { localStorage.setItem('drop_products', JSON.stringify(products)); } catch (e) {}
+      renderCategoryFilters();
       renderGrid();
     }
 
     // ================= Busca da vitrine (tolerante a erros) =================
     let queryBusca = '';
     let ordenarPor = 'relevancia';
+    let categoriaAtual = '';
     let timerBusca = null;
     let qtdVisivel = 60; // quantos cards desenhar por vez (botão "Ver mais")
+    let erroCatalogo = '';
 
     // Minúsculas, sem acentos e sem pontuação — "Fone-Bluetooth" vira "fone bluetooth".
     function normalizarTxt(v) {
@@ -430,11 +486,11 @@
       return pontos;
     }
 
-    function filtrarCatalogo(q) {
+    function filtrarCatalogo(q, fonte = catalog) {
       const limpo = normalizarTxt(q);
-      if (limpo.length < 2) return catalog;
+      if (limpo.length < 2) return fonte;
       const termos = limpo.split(' ').filter(Boolean);
-      return catalog
+      return fonte
         .map(p => ({ p, s: pontuarProduto(p, termos) }))
         .filter(x => x.s > 0)
         .sort((a, b) => b.s - a.s || (Number(b.p.reviews) || 0) - (Number(a.p.reviews) || 0))
@@ -447,6 +503,28 @@
       document.getElementById('buscaLimpar').classList.toggle('hidden', !valor);
       clearTimeout(timerBusca);
       timerBusca = setTimeout(renderGrid, 180); // debounce: só redesenha parou de digitar
+    }
+
+    function onCategoria(valor) {
+      categoriaAtual = valor || '';
+      qtdVisivel = 60;
+      document.querySelectorAll('.category-chip').forEach(btn => {
+        btn.setAttribute('aria-pressed', String((btn.dataset.category || '') === categoriaAtual));
+      });
+      renderGrid();
+      salvarEstadoLoja();
+    }
+
+    function renderCategoryFilters() {
+      const wrap = document.getElementById('categoryFilters');
+      if (!wrap) return;
+      const categorias = [...new Set(catalog.map(p => String(p.category || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'pt-BR')).slice(0, 8);
+      const itens = [{ label: 'Todos', value: '' }, ...categorias.map(c => ({ label: c, value: c }))];
+      wrap.innerHTML = itens.map(c => `
+        <button type="button" class="category-chip shrink-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700" data-category="${esc(c.value)}" aria-pressed="${String(c.value === categoriaAtual)}" onclick="onCategoria(this.dataset.category)">
+          ${c.value ? `<i class="fa-solid fa-tag mr-1 text-indigo-400"></i>` : `<i class="fa-solid fa-grid-2 mr-1 text-indigo-400"></i>`}${esc(c.label)}
+        </button>`).join('');
     }
 
     function limparBusca() {
@@ -482,9 +560,17 @@
     function renderGrid() {
       const grid = document.getElementById('storeProductsGrid');
       const status = document.getElementById('buscaStatus');
+      const count = document.getElementById('catalogCount');
       const procurando = queryBusca.trim().length >= 2;
-      const listaBase = procurando ? filtrarCatalogo(queryBusca) : catalog;
+      const porCategoria = categoriaAtual
+        ? catalog.filter(p => String(p.category || '').trim() === categoriaAtual)
+        : catalog;
+      const listaBase = procurando ? filtrarCatalogo(queryBusca, porCategoria) : porCategoria;
       const lista = ordenarPor === 'relevancia' ? listaBase : ordenarLista(listaBase);
+
+      if (count) count.textContent = catalog.length
+        ? `${lista.length} ${lista.length === 1 ? 'produto encontrado' : 'produtos encontrados'}`
+        : 'Catálogo em atualização...';
 
       status.classList.toggle('hidden', !procurando);
       if (procurando) {
@@ -495,7 +581,9 @@
       }
 
       if (catalog.length === 0) {
-        grid.innerHTML = '<p class="col-span-full text-center text-sm text-slate-500 py-12">Nenhum produto disponível no momento.</p>';
+        grid.innerHTML = erroCatalogo
+          ? `<div class="empty-state col-span-full rounded-3xl border border-amber-200 bg-amber-50 p-8 text-center"><div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-600"><i class="fa-solid fa-cloud-arrow-down text-xl"></i></div><h3 class="font-extrabold text-slate-900">Catálogo temporariamente indisponível</h3><p class="mx-auto mt-2 max-w-md text-sm text-slate-600">O banco está acordando ou em manutenção. Atualize em alguns instantes para carregar os produtos.</p><button type="button" onclick="location.reload()" class="mt-5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-700"><i class="fa-solid fa-rotate mr-1"></i> Tentar novamente</button></div>`
+          : '<div class="empty-state col-span-full rounded-3xl border border-slate-200 bg-white p-10 text-center"><div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><i class="fa-solid fa-box-open text-xl"></i></div><h3 class="font-extrabold text-slate-900">Nenhum produto publicado ainda</h3><p class="mt-2 text-sm text-slate-500">Volte em breve: estamos preparando novidades para você.</p></div>';
         return;
       }
 
@@ -510,17 +598,18 @@
       // Monta os cards numa string única e escreve de uma vez.
       // (`innerHTML +=` dentro de loop é O(n²) e reinicia o download das imagens.)
       let html = mostrando.map(p => `
-          <a href="produto.html?id=${esc(p.id)}" class="cv-card block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition">
-            <div class="p-4 flex flex-col justify-between h-full">
+          <a href="produto.html?id=${encodeURIComponent(String(p.id))}" class="product-card cv-card group block bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-indigo-950/10 transition duration-300">
+            <div class="p-3.5 sm:p-4 flex flex-col justify-between h-full">
               <div>
-                <img src="${esc(p.image)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="${esc(p.name)}" class="h-48 w-full object-cover rounded-xl mb-3 bg-slate-100">
-                <h3 class="font-bold text-slate-900 text-sm line-clamp-2">${esc(p.name)}</h3>
+                <div class="relative overflow-hidden rounded-2xl bg-slate-100"><img src="${esc(p.image)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="${esc(p.name)}" onerror="this.src='Logo/fundo.jpg'; this.onerror=null" class="h-44 sm:h-52 w-full object-cover bg-slate-100"><span class="absolute left-2.5 top-2.5 rounded-lg bg-white/90 px-2 py-1 text-[10px] font-extrabold text-indigo-700 shadow-sm">NEXUSDROP</span></div>
+                <p class="mt-3 text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">${esc(p.category || 'Selecionado para você')}</p>
+                <h3 class="font-extrabold text-slate-900 text-sm line-clamp-2">${esc(p.name)}</h3>
                 <p class="text-xs text-slate-500 mt-1 line-clamp-2">${esc(limparDesc(p.description))}</p>
                 ${Number(p.rating) > 0 ? `<div class="flex items-center gap-1 text-xs text-amber-500 mt-1.5"><i class="fa-solid fa-star"></i> ${Number(p.rating).toFixed(1)} ${Number(p.reviews) > 0 ? `<span class="text-slate-400">(${Number(p.reviews).toLocaleString('pt-BR')} avaliações)</span>` : ''}</div>` : ''}
               </div>
               <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                <span class="text-base font-extrabold text-slate-900">R$ ${Number(p.price).toFixed(2)}</span>
-                <span class="bg-indigo-600 text-white text-xs font-bold px-3 py-2 rounded-xl">Ver detalhes</span>
+                <span class="text-base font-black text-slate-900">${brl(p.price)}</span>
+                <span class="bg-indigo-600 text-white text-xs font-bold px-3 py-2 rounded-xl transition group-hover:bg-indigo-700">Ver detalhes</span>
               </div>
             </div>
           </a>
@@ -699,8 +788,15 @@
           if (typeof st.query === 'string') queryBusca = st.query;
           if (typeof st.qtd === 'number' && st.qtd > 0) qtdVisivel = st.qtd;
           if (typeof st.ordem === 'string') ordenarPor = st.ordem;
+          if (typeof st.categoria === 'string') categoriaAtual = st.categoria;
         }
       } catch (e) {}
+
+      const campoBusca = document.getElementById('buscaLoja');
+      if (campoBusca) {
+        campoBusca.value = queryBusca;
+        document.getElementById('buscaLimpar').classList.toggle('hidden', !queryBusca);
+      }
 
       loadProducts();
 
@@ -737,7 +833,7 @@
     // Salva estado da busca/paginação e rolagem antes de recarregar/sair.
     function salvarEstadoLoja() {
       try {
-        sessionStorage.setItem('nexus_store_state', JSON.stringify({ query: queryBusca, qtd: qtdVisivel, ordem: ordenarPor }));
+        sessionStorage.setItem('nexus_store_state', JSON.stringify({ query: queryBusca, qtd: qtdVisivel, ordem: ordenarPor, categoria: categoriaAtual }));
         sessionStorage.setItem('nexus_scroll_y', String(window.scrollY || window.pageYOffset || 0));
       } catch (e) {}
     }
