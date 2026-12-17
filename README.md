@@ -1,28 +1,57 @@
 # NexusDrop — Vitrine da Loja
 
-Site estático (HTML) da loja, com catálogo e pedidos no Supabase.
+Site estático (HTML) da loja, com catálogo e pedidos no Supabase. Sem frameworks,
+sem SDK pesado e sem CDN de fontes/ícones: pensado para celulares e computadores modestos.
 
 ## Desenvolvimento local
 
 Abra a pasta em um servidor HTTP local (evite abrir os HTML diretamente com
-`file://`, pois módulos externos, o Supabase e o service worker podem ser
-bloqueados pelo navegador). Com Node.js instalado:
+`file://`, pois a API do Supabase e o cache do navegador podem ser bloqueados).
+Com Node.js instalado:
 
 ```bash
 npx serve .
 ```
 
-Depois acesse o endereço mostrado pelo comando, normalmente
-`http://localhost:3000`.
+O `serve.json` incluído mantém as URLs `.html?id=...` funcionando e abre
+`index.html` na raiz. Depois acesse o endereço mostrado pelo comando,
+normalmente `http://localhost:3000`.
 
-## Arquivos
-- `index.html`  - vitrine (catálogo, busca, carrinho, checkout por WhatsApp)
-- `produto.html` - página de detalhe do produto (galeria, tamanhos, avaliações)
-- `assets/nexus.css` - design system da loja (CSS próprio, sem CDN de UI)
-- `assets/icones.svg` - sprite SVG com os ícones da loja
-- `Logo/`       - imagens da marca (opcional)
+## Arquitetura
+
+- `index.html` — vitrine (hero, categorias, busca, ordenação, carrinho e cadastro).
+- `produto.html` — página de detalhe do produto (galeria, tamanhos, avaliações com
+  fotos, relacionados e barra de compra fixa no celular).
+- `assets/nexus-core.js` — cliente REST mínimo do Supabase (`dbGet`, `dbGetCount`,
+  `dbInsert`, com timeout de 15 s) e utilitários compartilhados (preço, texto,
+  carrinho, toast).
+- `assets/nexus.css` — design system da loja (CSS próprio, mobile-first, safe-areas,
+  `content-visibility` nos cards e avaliações).
+- `assets/icones.svg` — sprite SVG com os ícones da loja.
+- `assets/fonts/plus-jakarta-sans-latin.woff2` — fonte variável auto-hospedada
+  (~27 KB, subset latin).
+- `manifest.json` — manifest PWA básico.
+- `serve.json` — configuração do servidor estático local (`npx serve .`).
+- `Logo/` — imagens da marca (opcional).
 
 O site publicado fica em `https://dev-nillo.github.io/nexusdrop/`.
+
+## Catálogo e busca
+
+- O catálogo (~17,8 mil produtos) não é baixado inteiro: a vitrine consulta o
+  PostgREST do Supabase com paginação (`limit`/`offset`), ordenação (`order`) e
+  contagem exata (`Prefer: count=exact`).
+- "Ver mais" busca a próxima página no servidor (16 itens no celular, 24 no desktop).
+- A busca usa full-text search do PostgreSQL com prefixo (`fts` + `:*`), então
+  "fone" encontra "fone"/"fones" sem trazer "telefone". Todos os termos precisam
+  aparecer em nome, descrição ou categoria, e funcionam junto com o filtro de categoria.
+- Quando a busca exata não retorna nada (erro de digitação, stopwords etc.), entra um
+  fallback tolerante: busca por prefixo no servidor e pontuação por semelhança
+  (distância de edição) no navegador, sinalizado como "busca aproximada".
+- Categorias são derivadas dos produtos (`select=category`, em lotes) e ficam em cache
+  no `localStorage`; a última página visitada também é cacheada para primeira pintura rápida.
+- Acentos na busca são significativos (limitação do dicionário `portuguese` do
+  PostgreSQL): "eletrônicos" e "eletronicos" podem retornar conjuntos diferentes.
 
 As avaliações usam nomes brasileiros gerados de forma determinística no
 navegador a partir dos dados públicos da avaliação (id do produto, data, nota
@@ -46,7 +75,8 @@ e texto), sem expor dados pessoais de compradores.
 
 ## Comportamento offline e dados
 
-- O catálogo e o carrinho usam cache local para a primeira pintura da página.
+- A última página do catálogo, as categorias e o carrinho usam cache local para a
+  primeira pintura da página.
 - Pedidos são gravados no Supabase quando a rede está disponível e continuam
   sendo enviados por WhatsApp como canal de contingência.
 - A chave publicada no HTML é uma chave pública do Supabase. Nunca coloque

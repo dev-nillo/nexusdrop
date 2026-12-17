@@ -2,9 +2,10 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1020">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0f1e">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
   <title>NexusDrop - Detalhes do Produto</title>
 
   <!-- Open Graph / redes sociais (atualizado via JS ao carregar o produto) -->
@@ -21,29 +22,13 @@
   <meta name="twitter:image" content="">
 
   <link rel="preconnect" href="https://ofktrfgwbrzewftjewze.supabase.co" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://ae-pic-a1.aliexpress-media.com">
-  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="dns-prefetch" href="https://ae-pic-a1.aliexpress-media.com">
+
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/nexus.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-
-  <script>
-    const SUPABASE_URL = 'https://ofktrfgwbrzewftjewze.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_lBDn3j8kduTfeAtkRpgWLw_Mubzm1IF';
-    const SEU_WHATSAPP = "5513991234992";
-
-    let supabaseClient = null;
-    function initSupabase() {
-      if (!supabaseClient && window.supabase) {
-        try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { supabaseClient = null; }
-      }
-      return supabaseClient;
-    }
-  </script>
 
   <!-- Topbar -->
   <div class="topbar">
@@ -60,9 +45,9 @@
           <span class="brand-sub">loja virtual</span>
         </span>
       </a>
-      <div style="flex:1"></div>
+      <div class="header-spacer"></div>
       <div class="header-actions">
-        <a href="index.html" class="user-btn user-label" style="text-decoration:none">
+        <a href="index.html" class="user-btn" style="text-decoration:none">
           <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-arrow-left"></use></svg>
           <span class="user-label">Voltar à loja</span>
         </a>
@@ -79,6 +64,9 @@
       <a href="index.html"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-arrow-left"></use></svg> Início</a>
       <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-chevron-right"></use></svg>
       <span id="crumbNome">Detalhes do produto</span>
+      <button id="shareBtn" type="button" class="share-btn" onclick="compartilhar()" aria-label="Compartilhar este produto">
+        <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-share"></use></svg> Compartilhar
+      </button>
     </nav>
 
     <!-- Loading -->
@@ -106,7 +94,7 @@
           <!-- Fotos -->
           <div class="pd-gallery">
             <div class="pd-main-img">
-              <img id="mainImg" src="" alt="Foto do produto" referrerpolicy="no-referrer"
+              <img id="mainImg" alt="Foto do produto" referrerpolicy="no-referrer"
                    fetchpriority="high" decoding="async"
                    onerror="aoFalharImagem(this)"
                    onclick="toggleZoom()">
@@ -140,10 +128,10 @@
 
             <!-- Quantidade + ações -->
             <div class="buy-row">
-              <div class="qty" style="flex:none;align-self:stretch;padding:4px" aria-label="Quantidade">
-                <button type="button" onclick="alterarQtdProduto(-1)" aria-label="Diminuir quantidade" style="width:38px;height:38px"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-minus"></use></svg></button>
-                <span id="prodQty" style="min-width:32px;font-size:15px">1</span>
-                <button type="button" onclick="alterarQtdProduto(1)" aria-label="Aumentar quantidade" style="width:38px;height:38px"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-plus"></use></svg></button>
+              <div class="qty qty-lg" aria-label="Quantidade">
+                <button type="button" onclick="alterarQtdProduto(-1)" aria-label="Diminuir quantidade"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-minus"></use></svg></button>
+                <span id="prodQty">1</span>
+                <button type="button" onclick="alterarQtdProduto(1)" aria-label="Aumentar quantidade"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-plus"></use></svg></button>
               </div>
               <button id="btnAddCart" onclick="adicionarAoCarrinho()" class="btn btn-primary">
                 <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-cart"></use></svg> Adicionar ao carrinho
@@ -189,6 +177,17 @@
           <div id="reviewsGrid" class="review-grid"></div>
         </div>
       </section>
+
+      <!-- Relacionados -->
+      <section id="relacionados" class="related hidden" aria-label="Produtos relacionados">
+        <div class="section-head">
+          <div class="section-head-main">
+            <h2 class="section-title">Você também pode gostar</h2>
+            <p class="section-count">Mais achados da mesma categoria.</p>
+          </div>
+        </div>
+        <div id="relatedGrid" class="related-grid"></div>
+      </section>
     </div>
   </main>
 
@@ -196,9 +195,25 @@
   <footer class="site-footer">
     <div class="footer-bottom" style="border-top:0;padding-top:22px;padding-bottom:22px">
       <span>© <span id="anoAtual"></span> NexusDrop. Todos os direitos reservados.</span>
-      <span>Atendimento via WhatsApp · Envio para todo o Brasil</span>
+      <span class="footer-bottom-right">
+        <span>Atendimento via WhatsApp · Envio para todo o Brasil</span>
+        <button type="button" class="to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Voltar ao topo">
+          <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-chevron-up"></use></svg>
+        </button>
+      </span>
     </div>
   </footer>
+
+  <!-- Barra de compra fixa (mobile) -->
+  <div id="buyBar" class="buy-bar hidden" role="region" aria-label="Comprar este produto">
+    <div class="bb-info">
+      <span id="bbPrice" class="bb-price"></span>
+      <span class="bb-note"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-truck"></use></svg> Frete grátis</span>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="adicionarAoCarrinho()">
+      <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-cart"></use></svg> Adicionar
+    </button>
+  </div>
 
   <!-- Modal de zoom -->
   <div id="zoomModal" class="zoom-overlay hidden" onclick="fecharZoom()" role="dialog" aria-modal="true" aria-label="Foto ampliada">
@@ -208,68 +223,16 @@
 
   <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
 
+  <script src="assets/nexus-core.js"></script>
   <script>
+    const { num, brl, esc, limparDesc, toast, dbGet, PLACEHOLDER, lerCarrinho, gravarCarrinho, paraItemCarrinho, atualizarBadgeCarrinho } = NEXUS;
+
     const params = new URLSearchParams(location.search);
     const pid = params.get('id');
     let produtoAtual = null;
     let atualImg = '';
     let tamanhoSelecionado = null;
     let qtyProduto = 1;
-
-    const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">' +
-      '<rect width="400" height="400" fill="#f1f5f9"/>' +
-      '<text x="200" y="205" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#94a3b8">Imagem indisponível</text>' +
-      '</svg>'
-    );
-
-    function toast(msg, tipo) {
-      const wrap = document.getElementById('toastWrap');
-      if (!wrap) return;
-      const el = document.createElement('div');
-      el.className = 'toast' + (tipo === 'err' ? ' err' : '');
-      const icon = tipo === 'err' ? 'i-warning' : 'i-circle-check';
-      el.innerHTML = '<svg class="ico" aria-hidden="true"><use href="assets/icones.svg#' + icon + '"></use></svg><span></span>';
-      el.querySelector('span').textContent = msg;
-      wrap.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; }, 2600);
-      setTimeout(() => el.remove(), 3000);
-    }
-
-    function esc(v) {
-      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    function limparDesc(v) {
-      return String(v ?? '').replace(/\s*Categoria:[^.]*(\.|$)/gi, ' ').replace(/\s+/g, ' ').trim();
-    }
-
-    function num(v) {
-      if (v === null || v === undefined) return NaN;
-      if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
-      let s = String(v).trim().replace(/[^0-9,.-]/g, '');
-      if (!s) return NaN;
-      const ultimaVirgula = s.lastIndexOf(',');
-      const ultimoPonto = s.lastIndexOf('.');
-      if (ultimaVirgula >= 0 && ultimoPonto >= 0) {
-        if (ultimaVirgula > ultimoPonto) s = s.replace(/\./g, '').replace(',', '.');
-        else s = s.replace(/,/g, '');
-      } else if (ultimaVirgula >= 0) {
-        const casas = s.length - ultimaVirgula - 1;
-        s = casas === 1 || casas === 2 ? s.replace(',', '.') : s.replace(/,/g, '');
-      } else if (/^-?\d{1,3}(?:\.\d{3})+$/.test(s)) {
-        s = s.replace(/\./g, '');
-      }
-      const n = Number(s);
-      return Number.isFinite(n) ? n : NaN;
-    }
-
-    function brl(v) {
-      const n = num(v);
-      return Number.isFinite(n)
-        ? n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-        : 'Preço indisponível';
-    }
 
     function aoFalharImagem(img) {
       if (!img || img.getAttribute('src') === PLACEHOLDER) return;
@@ -360,63 +323,23 @@
       return PAISES[c] || c;
     }
 
-    // ----- Carrinho -----------------------------------------------------------
-    function paraItemCarrinho(prod, qty, size) {
-      return {
-        id: prod.id,
-        name: String(prod.name || 'Produto'),
-        price: num(prod.price),
-        image: String(prod.image || ''),
-        qty: qty || 1,
-        size: size || null,
-        supplier: (prod.supplier === null || prod.supplier === undefined || prod.supplier === '') ? null : String(prod.supplier)
-      };
-    }
-
-    function lerCarrinho() {
-      try {
-        const bruto = JSON.parse(localStorage.getItem('nexus_cart') || '[]');
-        if (!Array.isArray(bruto)) return [];
-        return bruto
-          .filter(i => i && typeof i === 'object')
-          .map(i => {
-            const preco = num(i.price);
-            if (!Number.isFinite(preco)) return null;
-            return {
-              id: i.id,
-              name: String(i.name || 'Produto'),
-              price: preco,
-              image: String(i.image || ''),
-              qty: Math.max(1, Math.floor(num(i.qty) || 1)),
-              size: (i.size === null || i.size === undefined || i.size === '') ? null : String(i.size),
-              supplier: (i.supplier === null || i.supplier === undefined || i.supplier === '') ? null : String(i.supplier)
-            };
-          })
-          .filter(Boolean);
-      } catch (e) { return []; }
-    }
-
-    function gravarCarrinho(cart) {
-      try { localStorage.setItem('nexus_cart', JSON.stringify(cart)); return true; }
-      catch (e) { return false; }
-    }
-
-    function atualizarBadgeCarrinho() {
-      const el = document.getElementById('cartCount');
-      if (el) el.textContent = lerCarrinho().reduce((a, b) => a + b.qty, 0);
-    }
-
     function alterarQtdProduto(d) {
       qtyProduto = Math.max(1, Math.min(99, qtyProduto + d));
       document.getElementById('prodQty').textContent = qtyProduto;
+    }
+
+    function pedirTamanho(msg) {
+      toast(msg, 'err');
+      document.getElementById('sizeHint').classList.remove('hidden');
+      const bloco = document.getElementById('sizeWrap');
+      bloco.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
 
     function adicionarAoCarrinho() {
       if (!produtoAtual) return;
       const tamanhos = Array.isArray(produtoAtual.sizes) ? produtoAtual.sizes : [];
       if (tamanhos.length && !tamanhoSelecionado) {
-        toast('Escolha um tamanho antes de adicionar ao carrinho.', 'err');
-        document.getElementById('sizeHint').classList.remove('hidden');
+        pedirTamanho('Escolha um tamanho antes de adicionar ao carrinho.');
         return;
       }
       const preco = num(produtoAtual.price);
@@ -457,15 +380,35 @@
       document.getElementById('btnComprar').disabled = false;
     }
 
+    // ----- Compartilhar -------------------------------------------------------
+    async function compartilhar() {
+      const titulo = produtoAtual && produtoAtual.name ? produtoAtual.name + ' | NexusDrop' : 'NexusDrop';
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: titulo, text: 'Olha esse achado na NexusDrop:', url: location.href });
+          return;
+        }
+        await navigator.clipboard.writeText(location.href);
+        toast('Link copiado!');
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        try {
+          window.prompt('Copie o link do produto:', location.href);
+        } catch (e2) {}
+      }
+    }
+
     // ----- Zoom ---------------------------------------------------------------
     function abrirZoom(u) {
       if (!u) return;
       atualImg = u;
       document.getElementById('zoomImg').src = u;
       document.getElementById('zoomModal').classList.remove('hidden');
+      document.body.classList.add('no-scroll');
     }
     function fecharZoom() {
       document.getElementById('zoomModal').classList.add('hidden');
+      document.body.classList.remove('no-scroll');
     }
     function toggleZoom() {
       const m = document.getElementById('zoomModal');
@@ -493,6 +436,60 @@
       ).join('');
     }
 
+    // ----- Relacionados -------------------------------------------------------
+    function cardMini(p) {
+      const nota = Number(p.rating);
+      return `
+        <a href="produto.html?id=${encodeURIComponent(String(p.id))}" class="product-card">
+          <div class="pc-media">
+            <img src="${esc(p.image)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
+            ${nota > 0 ? `<span class="pc-rate"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-star"></use></svg>${nota.toFixed(1)}</span>` : ''}
+          </div>
+          <div class="pc-body">
+            <p class="pc-cat">${esc(p.category || 'Selecionado para você')}</p>
+            <h3 class="pc-title">${esc(p.name)}</h3>
+            <div class="pc-foot">
+              <div class="pc-price-wrap">
+                <span class="pc-price">${brl(p.price)}</span>
+                <span class="pc-pix"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-bolt"></use></svg> no PIX</span>
+              </div>
+              <span class="pc-go" aria-hidden="true"><svg class="ico"><use href="assets/icones.svg#i-arrow-right"></use></svg></span>
+            </div>
+          </div>
+        </a>`;
+    }
+
+    async function carregarRelacionados(produto) {
+      const sec = document.getElementById('relacionados');
+      const grid = document.getElementById('relatedGrid');
+      const cat = String(produto.category || '').trim();
+      let lista = [];
+
+      if (cat) {
+        try {
+          lista = await dbGet('products',
+            'select=id,name,price,image,category,rating,reviews' +
+            '&category=eq.' + encodeURIComponent(cat) +
+            '&id=neq.' + encodeURIComponent(String(produto.id)) +
+            '&order=rating.desc.nullslast&limit=4');
+        } catch (e) { lista = []; }
+      }
+
+      if ((!Array.isArray(lista) || lista.length === 0)) {
+        try {
+          const cache = JSON.parse(localStorage.getItem('nexus_catalogo_v2') || 'null');
+          const local = cache && Array.isArray(cache.itens) ? cache.itens : [];
+          lista = local
+            .filter(p => String(p.category || '').trim() === cat && String(p.id) !== String(produto.id))
+            .slice(0, 4);
+        } catch (e) { lista = []; }
+      }
+
+      if (!Array.isArray(lista) || lista.length === 0) return;
+      grid.innerHTML = lista.slice(0, 4).map(cardMini).join('');
+      sec.classList.remove('hidden');
+    }
+
     // ----- Carregamento -------------------------------------------------------
     async function carregar() {
       const mostrarErro = msg => {
@@ -508,21 +505,19 @@
       let produto = null;
       let erroBanco = null;
 
-      if (initSupabase()) {
-        try {
-          const { data, error } = await supabaseClient.from('products').select('*').eq('id', pid).maybeSingle();
-          if (error) erroBanco = 'Falha no banco: ' + error.message;
-          produto = data || null;
-        } catch (e) {
-          erroBanco = 'Sem conexão com o banco (' + (e && e.message ? e.message : 'rede indisponível') + ').';
-        }
+      try {
+        const linhas = await dbGet('products', 'select=*&id=eq.' + encodeURIComponent(pid) + '&limit=1');
+        produto = Array.isArray(linhas) && linhas.length ? linhas[0] : null;
+      } catch (e) {
+        erroBanco = 'Sem conexão com o banco (' + (e && e.message ? e.message : 'rede indisponível') + ').';
       }
 
-      // Fallback: produtos publicados sem Supabase (localStorage)
+      // Fallback: itens da última página visitada guardados no navegador
       if (!produto) {
         try {
-          const lista = JSON.parse(localStorage.getItem('drop_products') || '[]');
-          produto = Array.isArray(lista) ? lista.find(p => String(p.id) === String(pid)) || null : null;
+          const cache = JSON.parse(localStorage.getItem('nexus_catalogo_v2') || 'null');
+          const lista = cache && Array.isArray(cache.itens) ? cache.itens : [];
+          produto = lista.find(p => String(p.id) === String(pid)) || null;
         } catch (e) { produto = null; }
       }
 
@@ -713,16 +708,22 @@
         });
       }
 
+      // Barra fixa de compra (mobile)
+      document.getElementById('bbPrice').textContent = brl(produto.price);
+      document.getElementById('buyBar').classList.remove('hidden');
+      document.body.classList.add('has-buybar');
+
       document.getElementById('loading').classList.add('hidden');
       document.getElementById('produto').classList.remove('hidden');
+
+      carregarRelacionados(produto);
     }
 
     function comprar() {
       if (!produtoAtual) return;
       const tamanhos = Array.isArray(produtoAtual.sizes) ? produtoAtual.sizes : [];
       if (tamanhos.length && !tamanhoSelecionado) {
-        toast('Escolha um tamanho antes de comprar.', 'err');
-        document.getElementById('sizeHint').classList.remove('hidden');
+        pedirTamanho('Escolha um tamanho antes de comprar.');
         return;
       }
       const preco = num(produtoAtual.price);
@@ -730,11 +731,10 @@
       const linhaTam = tamanhoSelecionado ? '\nTamanho: ' + tamanhoSelecionado : '';
       const linhaQtd = qtyProduto > 1 ? '\nQuantidade: ' + qtyProduto : '';
       const msg = `*NOVO PEDIDO*\n\nQuero comprar: *${produtoAtual.name}*${linhaTam}${linhaQtd}${linhaValor}\nLink: ${location.href}`;
-      window.open(`https://wa.me/${SEU_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
+      window.open(`https://wa.me/${NEXUS.cfg.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function iniciarProduto() {
-      initSupabase();
       atualizarBadgeCarrinho();
       const ano = document.getElementById('anoAtual');
       if (ano) ano.textContent = new Date().getFullYear();

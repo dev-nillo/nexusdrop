@@ -2,10 +2,11 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="NexusDrop - Loja Oficial. Produtos selecionados com envio para todo o Brasil. Compre com segurança e receba em casa.">
-  <meta name="theme-color" content="#0b1020">
+  <meta name="theme-color" content="#0a0f1e">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
   <title>NexusDrop - Loja Oficial</title>
 
   <!-- Open Graph / redes sociais -->
@@ -23,32 +24,27 @@
 
   <!-- Conexões antecipadas: economizam DNS/TLS -->
   <link rel="preconnect" href="https://ofktrfgwbrzewftjewze.supabase.co" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://ae-pic-a1.aliexpress-media.com">
-  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="dns-prefetch" href="https://ae-pic-a1.aliexpress-media.com">
+
+  <!-- Fonte auto-hospedada: sem CSS externo bloqueando a pintura -->
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/nexus.css">
   <link rel="preload" href="assets/icones.svg" as="image" type="image/svg+xml">
-  <!-- SDK do Supabase entra com defer: não segura a pintura da página -->
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "name": "NexusDrop",
+    "url": "https://dev-nillo.github.io/nexusdrop/",
+    "description": "Produtos selecionados com envio para todo o Brasil.",
+    "areaServed": "BR",
+    "paymentAccepted": "PIX, Cartão de crédito"
+  }
+  </script>
 </head>
 <body>
-
-  <script>
-    // Configurações do Supabase e WhatsApp
-    const SUPABASE_URL = 'https://ofktrfgwbrzewftjewze.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_lBDn3j8kduTfeAtkRpgWLw_Mubzm1IF';
-    const SEU_WHATSAPP = "5513991234992";
-
-    let supabaseClient = null;
-    function initSupabase() {
-      if (!supabaseClient && window.supabase) {
-        try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { supabaseClient = null; }
-      }
-      return supabaseClient;
-    }
-  </script>
 
   <!-- Topbar -->
   <div class="topbar">
@@ -69,19 +65,11 @@
       <div class="search-box">
         <svg class="ico search-ico" aria-hidden="true"><use href="assets/icones.svg#i-search"></use></svg>
         <input type="search" id="buscaLoja" class="search-input" oninput="onBusca(this.value)" autocomplete="off"
-          placeholder="O que você procura? Ex: fone bluetooth" aria-label="Buscar produtos">
+          enterkeyhint="search" placeholder="O que você procura? Ex: fone bluetooth" aria-label="Buscar produtos">
         <button type="button" onclick="limparBusca()" id="buscaLimpar" title="Limpar busca" aria-label="Limpar busca" class="search-clear hidden">
           <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-x"></use></svg>
         </button>
       </div>
-
-      <select id="ordemLoja" onchange="onOrdem(this.value)" aria-label="Ordenar produtos" class="sort-select">
-        <option value="relevancia">Ordenar: Relevância</option>
-        <option value="preco_desc">Preço: maior → menor</option>
-        <option value="preco_asc">Preço: menor → maior</option>
-        <option value="rating">Melhor avaliados</option>
-        <option value="reviews">Mais avaliados</option>
-      </select>
 
       <div class="header-actions">
         <button onclick="toggleAuthModal()" id="userBtn" class="user-btn" type="button">
@@ -99,7 +87,7 @@
   <!-- Catálogo -->
   <main class="container">
     <section class="hero">
-      <div>
+      <div class="hero-copy">
         <span class="eyebrow"><svg class="ico" style="width:13px;height:13px" aria-hidden="true"><use href="assets/icones.svg#i-sparkles"></use></svg> novidades toda semana</span>
         <h1 class="hero-title">Produtos que resolvem. <em>Preço que combina.</em></h1>
         <p class="hero-text">Selecionamos achados úteis para a sua rotina, com envio para todo o Brasil, pagamento no PIX e atendimento direto pelo WhatsApp.</p>
@@ -114,24 +102,22 @@
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="hero-ring"></div>
-        <div class="glass-card gc-1">
-          <svg class="ico"><use href="assets/icones.svg#i-truck"></use></svg>
-          <div class="gc-label">Entrega</div>
-          <div class="gc-value">Brasil inteiro</div>
-          <div class="gc-note">Frete grátis em todos os pedidos</div>
+        <div class="ha-glow"></div>
+        <div class="ha-orbit"></div>
+        <div class="ha-cube">
+          <svg class="ico"><use href="assets/icones.svg#i-logo"></use></svg>
         </div>
-        <div class="glass-card gc-2">
-          <svg class="ico"><use href="assets/icones.svg#i-bolt"></use></svg>
-          <div class="gc-label">Pagamento</div>
-          <div class="gc-value">PIX com desconto</div>
-          <div class="gc-note">Checkout rápido e protegido</div>
+        <div class="ha-chip ha-chip-1">
+          <span class="ha-chip-ico"><svg class="ico"><use href="assets/icones.svg#i-truck"></use></svg></span>
+          <span><b>Frete grátis</b><small>Brasil inteiro</small></span>
         </div>
-        <div class="glass-card gc-3">
-          <svg class="ico"><use href="assets/icones.svg#i-circle-check"></use></svg>
-          <div class="gc-label">Atendimento</div>
-          <div class="gc-value">WhatsApp direto</div>
-          <div class="gc-note">Acompanhe seu pedido do início ao fim</div>
+        <div class="ha-chip ha-chip-2">
+          <span class="ha-chip-ico"><svg class="ico"><use href="assets/icones.svg#i-bolt"></use></svg></span>
+          <span><b>PIX</b><small>checkout rápido</small></span>
+        </div>
+        <div class="ha-chip ha-chip-3">
+          <span class="ha-chip-ico"><svg class="ico"><use href="assets/icones.svg#i-shield"></use></svg></span>
+          <span><b>Compra segura</b><small>dados protegidos</small></span>
         </div>
       </div>
     </section>
@@ -146,11 +132,21 @@
 
     <section id="catalogo" aria-label="Produtos">
       <div class="section-head">
-        <div>
+        <div class="section-head-main">
           <h2 class="section-title">Produtos em destaque</h2>
           <p id="catalogCount" class="section-count">Carregando catálogo...</p>
+          <p id="buscaStatus" class="search-status hidden"></p>
         </div>
-        <p id="buscaStatus" class="search-status hidden"></p>
+        <label class="sort-field">
+          <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-sort"></use></svg>
+          <select id="ordemLoja" onchange="onOrdem(this.value)" aria-label="Ordenar produtos" class="sort-select">
+            <option value="relevancia">Relevância</option>
+            <option value="preco_desc">Maior preço</option>
+            <option value="preco_asc">Menor preço</option>
+            <option value="rating">Melhor avaliados</option>
+            <option value="reviews">Mais avaliados</option>
+          </select>
+        </label>
       </div>
       <div id="storeProductsGrid" class="product-grid" aria-live="polite"></div>
     </section>
@@ -159,23 +155,37 @@
   <!-- Footer -->
   <footer class="site-footer">
     <div class="footer-inner">
-      <div>
+      <div class="footer-brand-col">
         <div class="footer-brand">
           <span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-logo"></use></svg></span>
           <div><strong>NexusDrop</strong><span>Loja virtual · Brasil</span></div>
         </div>
-        <p class="footer-note" style="margin-top:14px">Produtos selecionados com curadoria, entrega nacional e atendimento humano pelo WhatsApp. Compra simples do começo ao fim.</p>
+        <p class="footer-note">Produtos selecionados com curadoria, entrega nacional e atendimento humano pelo WhatsApp. Compra simples do começo ao fim.</p>
       </div>
-      <div class="pay-badges">
-        <span class="pay-badge"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-bolt"></use></svg> PIX</span>
-        <span class="pay-badge"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-card"></use></svg> Cartão</span>
-        <span class="pay-badge"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-truck"></use></svg> Frete grátis</span>
-        <span class="pay-badge"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-shield"></use></svg> Compra segura</span>
+      <nav class="footer-nav" aria-label="Links do rodapé">
+        <strong>Navegar</strong>
+        <a href="index.html">Início</a>
+        <a href="#catalogo">Produtos</a>
+        <button type="button" onclick="abrirWhatsApp()">Fale conosco</button>
+      </nav>
+      <div class="footer-pay">
+        <strong>Pagamento e envio</strong>
+        <div class="pay-badges">
+          <span class="pay-badge"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-bolt"></use></svg> PIX</span>
+          <span class="pay-badge"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-card"></use></svg> Cartão</span>
+          <span class="pay-badge"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-truck"></use></svg> Frete grátis</span>
+          <span class="pay-badge"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-shield"></use></svg> Compra segura</span>
+        </div>
       </div>
     </div>
     <div class="footer-bottom">
       <span>© <span id="anoAtual"></span> NexusDrop. Todos os direitos reservados.</span>
-      <span>Atendimento via WhatsApp · Envio para todo o Brasil</span>
+      <span class="footer-bottom-right">
+        <span>Atendimento via WhatsApp · Envio para todo o Brasil</span>
+        <button type="button" class="to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Voltar ao topo">
+          <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-chevron-up"></use></svg>
+        </button>
+      </span>
     </div>
   </footer>
 
@@ -233,27 +243,15 @@
 
   <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
 
+  <script src="assets/nexus-core.js"></script>
   <script>
+    const { num, brl, esc, normalizarTxt, toast, dbGet, dbGetCount, dbInsert, lerCarrinho, gravarCarrinho, PLACEHOLDER } = NEXUS;
+
     let cart = [];
-    let catalog = [];
+    let currentUser = lerUsuarioSalvo();
 
     // ---------- utilidades ----------
-    function notify(msg, tipo) {
-      const wrap = document.getElementById('toastWrap');
-      if (!wrap) return;
-      const el = document.createElement('div');
-      el.className = 'toast' + (tipo === 'err' ? ' err' : '');
-      const icon = tipo === 'err' ? 'i-warning' : 'i-circle-check';
-      el.innerHTML = '<svg class="ico" aria-hidden="true"><use href="assets/icones.svg#' + icon + '"></use></svg><span></span>';
-      el.querySelector('span').textContent = msg;
-      wrap.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; }, 2600);
-      setTimeout(() => el.remove(), 3000);
-    }
-
-    function abrirWhatsApp() {
-      window.open('https://wa.me/' + SEU_WHATSAPP + '?text=' + encodeURIComponent('Olá! Vim pela loja NexusDrop e queria tirar uma dúvida.'), '_blank', 'noopener,noreferrer');
-    }
+    function abrirWhatsApp() { NEXUS.abrirWhatsApp(); }
 
     function lerUsuarioSalvo() {
       try {
@@ -261,68 +259,9 @@
         return salvo && typeof salvo === 'object' ? salvo : null;
       } catch (e) { return null; }
     }
-    let currentUser = lerUsuarioSalvo();
-
-    // aceita 129.9, "129,90", "129" — e devolve NaN quando é lixo
-    function num(v) {
-      if (v === null || v === undefined) return NaN;
-      if (typeof v === 'number') return v;
-      let s = String(v).trim().replace(/[^0-9,.-]/g, '');
-      if (!s) return NaN;
-      const ultimaVirgula = s.lastIndexOf(',');
-      const ultimoPonto = s.lastIndexOf('.');
-      if (ultimaVirgula >= 0 && ultimoPonto >= 0) {
-        if (ultimaVirgula > ultimoPonto) s = s.replace(/\./g, '').replace(',', '.');
-        else s = s.replace(/,/g, '');
-      } else if (ultimaVirgula >= 0) {
-        const casas = s.length - ultimaVirgula - 1;
-        s = casas === 1 || casas === 2 ? s.replace(',', '.') : s.replace(/,/g, '');
-      } else if (/^-?\d{1,3}(?:\.\d{3})+$/.test(s)) {
-        s = s.replace(/\./g, '');
-      }
-      const n = Number(s);
-      return Number.isFinite(n) ? n : NaN;
-    }
-
-    function brl(v) {
-      const n = num(v);
-      return Number.isFinite(n)
-        ? n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-        : 'R$ 0,00';
-    }
-
-    function esc(v) {
-      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    function limparDesc(v) {
-      return String(v ?? '').replace(/\s*Categoria:[^.]*(\.|$)/gi, ' ').replace(/\s+/g, ' ').trim();
-    }
-
-    function normalizarItem(i) {
-      if (!i || typeof i !== 'object') return null;
-      const preco = num(i.price);
-      if (!Number.isFinite(preco) || preco < 0) return null;
-      const id = i.id;
-      if (id === null || id === undefined || id === '') return null;
-      return {
-        id,
-        name: String(i.name || 'Produto'),
-        price: preco,
-        image: String(i.image || ''),
-        qty: Math.max(1, Math.floor(num(i.qty) || 1)),
-        size: (i.size === null || i.size === undefined || i.size === '') ? null : String(i.size),
-        supplier: (i.supplier === null || i.supplier === undefined || i.supplier === '') ? null : String(i.supplier)
-      };
-    }
 
     function carregarCarrinho() {
-      let bruto = [];
-      try {
-        const salvo = JSON.parse(localStorage.getItem('nexus_cart') || '[]');
-        bruto = Array.isArray(salvo) ? salvo : [];
-      } catch (e) { bruto = []; }
-      cart = bruto.map(normalizarItem).filter(Boolean);
+      cart = lerCarrinho();
       updateCart();
     }
 
@@ -330,6 +269,12 @@
       if (currentUser && currentUser.name) {
         document.getElementById('userNameDisplay').innerText = `Olá, ${String(currentUser.name).split(' ')[0]}`;
       }
+    }
+
+    function setScrollLock() {
+      const aberto = !document.getElementById('cartModal').classList.contains('hidden')
+        || !document.getElementById('authModal').classList.contains('hidden');
+      document.body.classList.toggle('no-scroll', aberto);
     }
 
     function toggleAuthModal() {
@@ -344,12 +289,14 @@
           document.getElementById('custEmail').value = currentUser.email || '';
           document.getElementById('custAddress').value = currentUser.address || '';
         }
-        setTimeout(() => document.getElementById('custName').focus(), 30);
+        setTimeout(() => document.getElementById('custName').focus(), 60);
       }
+      setScrollLock();
     }
 
     function toggleCartModal() {
       document.getElementById('cartModal').classList.toggle('hidden');
+      setScrollLock();
     }
 
     function saveQuickUser(e) {
@@ -368,96 +315,51 @@
       localStorage.setItem('nexus_user', JSON.stringify(currentUser));
       checkUserUI();
       toggleAuthModal();
-      notify('Cadastro salvo com sucesso!');
+      toast('Cadastro salvo com sucesso!');
     }
 
-    // ---------- catálogo ----------
+    // ---------- catálogo (paginação, busca e ordenação no servidor) ----------
     let queryBusca = '';
     let ordenarPor = 'relevancia';
     let categoriaAtual = '';
     let timerBusca = null;
-    let qtdVisivel = 60;
+    const PASSO = window.matchMedia('(max-width: 760px)').matches ? 16 : 24;
+
+    let itens = [];
+    let totalEncontrado = 0;
+    let totalGeral = 0;
+    let estado = 'inicial'; // inicial | carregando | ok | erro
     let erroCatalogo = '';
+    let buscaDifusa = false;
+    let carregando = false;
+    let consultaSeq = 0;
+    let categorias = [];
+    let carregandoCats = false;
 
-    function renderSkeleton() {
-      const grid = document.getElementById('storeProductsGrid');
-      grid.innerHTML = Array.from({ length: 8 }).map(() => `
-        <div class="skeleton-card" aria-hidden="true">
-          <div class="sk sk-img"></div>
-          <div class="sk sk-line w40"></div>
-          <div class="sk sk-line w80"></div>
-          <div class="sk sk-line w60"></div>
-        </div>`).join('');
-    }
+    const CACHE_KEY = 'nexus_catalogo_v2';
+    const CATS_KEY = 'nexus_cats_v1';
+    const COLS_LISTA = 'id,name,price,image,category,rating,reviews';
+    const ORDEM_SQL = {
+      relevancia: 'id.asc',
+      preco_desc: 'price.desc',
+      preco_asc: 'price.asc',
+      rating: 'rating.desc.nullslast',
+      reviews: 'reviews.desc.nullslast'
+    };
+    const LOJAS_RE = /aliexpress|amazon|shopee|shein|mercado\s*livre|magalu|americanas|temu|kabum|casas\s*bahia|extra\.com/i;
 
-    async function loadProducts() {
-      // 1) Pinta na hora o que já foi salvo na última visita.
-      if (catalog.length === 0) {
-        try {
-          const local = JSON.parse(localStorage.getItem('drop_products') || '[]');
-          if (Array.isArray(local) && local.length > 0) {
-            catalog = local;
-            renderCategoryFilters();
-            renderGrid();
-          } else {
-            renderSkeleton();
-          }
-        } catch (e) { renderSkeleton(); }
+    // Índice de busca pré-computado (usado apenas no fallback de digitação).
+    const idxBusca = new WeakMap();
+    function indiceDe(p) {
+      let ix = idxBusca.get(p);
+      if (!ix) {
+        ix = {
+          nome: normalizarTxt(p.name).split(' ').filter(Boolean),
+          resto: (normalizarTxt(p.description) + ' ' + normalizarTxt(p.category)).split(' ').filter(Boolean)
+        };
+        idxBusca.set(p, ix);
       }
-
-      // 2) Busca a lista atualizada no banco (paginado — Supabase limita a 1000 por chamada).
-      let products = [];
-      erroCatalogo = '';
-      if (initSupabase()) {
-        try {
-          const COLS = 'id,name,price,image,description,category,rating,reviews,sizes,supplier';
-          const PAGE = 1000;
-          let from = 0;
-          while (true) {
-            const { data, error } = await supabaseClient
-              .from('products')
-              .select(COLS)
-              .order('id', { ascending: true })
-              .range(from, from + PAGE - 1);
-            let d = [];
-            if (error) {
-              const alt = await supabaseClient.from('products').select('*').range(from, from + PAGE - 1);
-              if (alt.error) throw alt.error;
-              d = alt.data || [];
-            } else {
-              d = data || [];
-            }
-            if (!d.length) break;
-            products = products.concat(d);
-            if (d.length < PAGE) break;
-            from += PAGE;
-          }
-          if (products.length === 0) products = [];
-        } catch (e) {
-          erroCatalogo = String(e?.message || e || 'não foi possível acessar o catálogo');
-          products = [];
-        }
-      } else {
-        erroCatalogo = 'O cliente do catálogo não carregou.';
-      }
-
-      // 3) Sem resposta do servidor? Mantém o que já está na tela (cache).
-      if (products.length === 0) {
-        renderCategoryFilters();
-        if (catalog.length === 0) renderGrid();
-        return;
-      }
-
-      catalog = products;
-      try { localStorage.setItem('drop_products', JSON.stringify(products)); } catch (e) {}
-      renderCategoryFilters();
-      renderGrid();
-    }
-
-    // ---------- busca tolerante a erros de digitação ----------
-    function normalizarTxt(v) {
-      return String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      return ix;
     }
 
     function distEdicao(a, b, max) {
@@ -485,22 +387,20 @@
 
     function combinarTermo(q, t) {
       if (q === t) return 3;
-      if (t.startsWith(q) || (t.length >= 3 && q.startsWith(t))) return 2;
-      // Máximo 1 erro de digitação para palavras de 5+ letras.
+      if (t.startsWith(q)) return 2;
       const maxDist = q.length <= 4 ? 0 : 1;
       if (maxDist > 0 && distEdicao(q, t, maxDist) <= maxDist) return 1;
       return 0;
     }
 
     function pontuarProduto(p, termos) {
-      const nome = normalizarTxt(p.name).split(' ').filter(Boolean);
-      const resto = (normalizarTxt(p.description) + ' ' + normalizarTxt(p.category)).split(' ').filter(Boolean);
+      const ix = indiceDe(p);
       let pontos = 0;
       for (const q of termos) {
         let melhor = 0;
-        for (const t of nome) { const c = combinarTermo(q, t); if (c > melhor) melhor = c; }
+        for (const t of ix.nome) { const c = combinarTermo(q, t); if (c > melhor) melhor = c; }
         if (melhor > 0 && melhor < 3) {
-          for (const t of resto) { const c = combinarTermo(q, t) * 0.6; if (c > melhor) melhor = c; }
+          for (const t of ix.resto) { const c = combinarTermo(q, t) * 0.6; if (c > melhor) melhor = c; }
         }
         if (melhor === 0) return 0;
         pontos += melhor;
@@ -508,7 +408,7 @@
       return pontos;
     }
 
-    function filtrarCatalogo(q, fonte = catalog) {
+    function filtrarCatalogo(q, fonte) {
       const limpo = normalizarTxt(q);
       if (limpo.length < 2) return fonte;
       const termos = limpo.split(' ').filter(Boolean);
@@ -519,37 +419,123 @@
         .map(x => x.p);
     }
 
-    function onBusca(valor) {
-      queryBusca = valor;
-      qtdVisivel = 60;
-      document.getElementById('buscaLimpar').classList.toggle('hidden', !valor);
-      clearTimeout(timerBusca);
-      timerBusca = setTimeout(renderGrid, 180);
+    // Termos para o full-text do PostgREST (só letras/números: evita erro de sintaxe do to_tsquery).
+    function termosDb(q) {
+      return String(q ?? '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(0, 6);
     }
 
-    function onCategoria(valor) {
-      categoriaAtual = valor || '';
-      qtdVisivel = 60;
-      document.querySelectorAll('.category-chip').forEach(btn => {
-        const ativo = (btn.dataset.category || '') === categoriaAtual;
-        btn.classList.toggle('is-active', ativo);
-        btn.setAttribute('aria-pressed', String(ativo));
-      });
-      renderGrid();
-      salvarEstadoLoja();
+    // Busca por palavra (full-text) com prefixo: "fone" casa "fone"/"fones",
+    // mas não "telefone". Todos os termos precisam aparecer (nome, descrição ou categoria).
+    function filtrosDb() {
+      const partes = [];
+      const termos = termosDb(queryBusca);
+      if (queryBusca.trim().length >= 2 && termos.length) {
+        const ts = termos.map(t => encodeURIComponent(t) + ':*').join('%20%26%20');
+        partes.push('or=(name.fts.' + ts + ',description.fts.' + ts + ',category.fts.' + ts + ')');
+      }
+      if (categoriaAtual) partes.push('category=eq.' + encodeURIComponent(categoriaAtual));
+      return partes;
+    }
+
+    function montarQuery(offset) {
+      const partes = [
+        'select=' + COLS_LISTA,
+        'order=' + (ORDEM_SQL[ordenarPor] || ORDEM_SQL.relevancia),
+        'limit=' + PASSO,
+        'offset=' + offset
+      ];
+      return partes.concat(filtrosDb()).join('&');
+    }
+
+    // Fallback tolerante a erros de digitação: busca por prefixo e pontua no cliente.
+    async function buscaTolerante(q) {
+      const limpo = normalizarTxt(q);
+      const primeira = limpo.split(' ').filter(Boolean)[0] || '';
+      const prefixo = primeira.slice(0, 3);
+      if (prefixo.length < 2) return [];
+      const partes = [
+        'select=' + COLS_LISTA + ',description',
+        'or=(name.ilike.*' + prefixo + '*,category.ilike.*' + prefixo + '*)',
+        'order=reviews.desc.nullslast',
+        'limit=1000'
+      ];
+      if (categoriaAtual) partes.push('category=eq.' + encodeURIComponent(categoriaAtual));
+      const linhas = await dbGet('products', partes.join('&'));
+      return filtrarCatalogo(q, Array.isArray(linhas) ? linhas : []).slice(0, 60);
+    }
+
+    function renderSkeleton() {
+      const grid = document.getElementById('storeProductsGrid');
+      grid.setAttribute('aria-busy', 'true');
+      grid.innerHTML = Array.from({ length: 8 }).map(() => `
+        <div class="skeleton-card" aria-hidden="true">
+          <div class="sk sk-img"></div>
+          <div class="sk sk-line w40"></div>
+          <div class="sk sk-line w80"></div>
+          <div class="sk sk-line w60"></div>
+        </div>`).join('');
+    }
+
+    function lerCacheCatalogo() {
+      try {
+        const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (c && Array.isArray(c.itens) && c.itens.length) return c;
+      } catch (e) {}
+      return null;
+    }
+
+    function salvarCacheCatalogo() {
+      if (queryBusca.trim().length >= 2 || categoriaAtual || ordenarPor !== 'relevancia' || buscaDifusa) return;
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          itens: itens.slice(0, PASSO),
+          total: totalEncontrado,
+          categorias,
+          ts: Date.now()
+        }));
+      } catch (e) {}
     }
 
     function renderCategoryFilters() {
       const wrap = document.getElementById('categoryFilters');
       if (!wrap) return;
-      const lojas = /aliexpress|amazon|shopee|shein|mercado\s*livre|magalu|americanas|temu|kabum|casas\s*bahia|extra\.com/i;
-      const categorias = [...new Set(catalog.map(p => String(p.category || '').trim()).filter(c => c && !lojas.test(c)))]
-        .sort((a, b) => a.localeCompare(b, 'pt-BR')).slice(0, 8);
-      const itens = [{ label: 'Todos', value: '' }, ...categorias.map(c => ({ label: c, value: c }))];
-      wrap.innerHTML = itens.map(c => `
+      const lista = [{ label: 'Todos', value: '' }, ...categorias.map(c => ({ label: c, value: c }))];
+      wrap.innerHTML = lista.map(c => `
         <button type="button" class="chip category-chip${c.value === categoriaAtual ? ' is-active' : ''}" data-category="${esc(c.value)}" aria-pressed="${String(c.value === categoriaAtual)}" onclick="onCategoria(this.dataset.category)">
           <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#${c.value ? 'i-tag' : 'i-sparkles'}"></use></svg>${esc(c.label)}
         </button>`).join('');
+    }
+
+    async function carregarCategorias() {
+      if (carregandoCats) return;
+      carregandoCats = true;
+      try {
+        const deslocamentos = [];
+        const limite = totalGeral || 20000;
+        for (let o = 0; o < limite; o += 1000) deslocamentos.push(o);
+        const encontradas = new Set();
+        for (let i = 0; i < deslocamentos.length; i += 6) {
+          const lote = await Promise.all(deslocamentos.slice(i, i + 6).map(o =>
+            dbGet('products', 'select=category&order=id.asc&limit=1000&offset=' + o).catch(() => [])
+          ));
+          let algum = false;
+          for (const pagina of lote) {
+            if (!Array.isArray(pagina) || !pagina.length) continue;
+            algum = true;
+            for (const r of pagina) {
+              const c = String(r.category || '').trim();
+              if (c && !LOJAS_RE.test(c)) encontradas.add(c);
+            }
+          }
+          if (!algum) break;
+        }
+        if (encontradas.size) {
+          categorias = [...encontradas].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+          renderCategoryFilters();
+          try { localStorage.setItem(CATS_KEY, JSON.stringify({ lista: categorias, ts: Date.now() })); } catch (e) {}
+        }
+      } catch (e) {}
+      carregandoCats = false;
     }
 
     function limparBusca() {
@@ -559,10 +545,28 @@
       inp.focus();
     }
 
+    function marcarBuscando() {
+      document.body.classList.toggle('buscando', queryBusca.trim().length >= 2);
+    }
+
+    function onBusca(valor) {
+      queryBusca = valor;
+      marcarBuscando();
+      document.getElementById('buscaLimpar').classList.toggle('hidden', !valor);
+      clearTimeout(timerBusca);
+      timerBusca = setTimeout(() => executarConsulta(false), 220);
+    }
+
+    function onCategoria(valor) {
+      categoriaAtual = valor || '';
+      renderCategoryFilters();
+      executarConsulta(false);
+      salvarEstadoLoja();
+    }
+
     function onOrdem(valor) {
       ordenarPor = valor;
-      qtdVisivel = 60;
-      renderGrid();
+      executarConsulta(false);
       salvarEstadoLoja();
     }
 
@@ -577,68 +581,75 @@
       }
     }
 
+    function cardProduto(p) {
+      const nota = Number(p.rating);
+      return `
+        <a href="produto.html?id=${encodeURIComponent(String(p.id))}" class="product-card">
+          <div class="pc-media">
+            <img src="${esc(p.image)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
+            <span class="pc-badge">NexusDrop</span>
+            ${nota > 0 ? `<span class="pc-rate"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-star"></use></svg>${nota.toFixed(1)}</span>` : ''}
+          </div>
+          <div class="pc-body">
+            <p class="pc-cat">${esc(p.category || 'Selecionado para você')}</p>
+            <h3 class="pc-title">${esc(p.name)}</h3>
+            <div class="pc-foot">
+              <div class="pc-price-wrap">
+                <span class="pc-price">${brl(p.price)}</span>
+                <span class="pc-pix"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-bolt"></use></svg> no PIX</span>
+              </div>
+              <span class="pc-go" aria-hidden="true"><svg class="ico"><use href="assets/icones.svg#i-arrow-right"></use></svg></span>
+            </div>
+          </div>
+        </a>`;
+    }
+
     function renderGrid() {
       const grid = document.getElementById('storeProductsGrid');
       const status = document.getElementById('buscaStatus');
       const count = document.getElementById('catalogCount');
       const procurando = queryBusca.trim().length >= 2;
-      const porCategoria = categoriaAtual
-        ? catalog.filter(p => String(p.category || '').trim() === categoriaAtual)
-        : catalog;
-      const listaBase = procurando ? filtrarCatalogo(queryBusca, porCategoria) : porCategoria;
-      const lista = ordenarPor === 'relevancia' ? listaBase : ordenarLista(listaBase);
+      const semConexao = !!erroCatalogo && itens.length === 0;
 
-      if (count) count.textContent = catalog.length
-        ? `${lista.length} ${lista.length === 1 ? 'produto encontrado' : 'produtos encontrados'}`
-        : 'Catálogo em atualização...';
+      grid.classList.remove('is-loading');
+      grid.removeAttribute('aria-busy');
 
-      status.classList.toggle('hidden', !procurando);
-      if (procurando) {
+      if (count) {
+        if (semConexao) count.textContent = 'Catálogo indisponível';
+        else if (estado === 'inicial') count.textContent = 'Carregando catálogo...';
+        else count.textContent = `${Number(totalEncontrado).toLocaleString('pt-BR')} ${totalEncontrado === 1 ? 'produto encontrado' : 'produtos encontrados'}`;
+      }
+
+      status.classList.toggle('hidden', !procurando || semConexao);
+      if (procurando && !semConexao) {
         const q = esc(queryBusca.trim());
-        status.innerHTML = lista.length
-          ? `<svg class="ico" style="width:13px;height:13px" aria-hidden="true"><use href="assets/icones.svg#i-search"></use></svg> ${lista.length} resultado${lista.length > 1 ? 's' : ''} para <b>“${q}”</b>`
+        status.innerHTML = totalEncontrado > 0
+          ? `<svg class="ico" style="width:13px;height:13px" aria-hidden="true"><use href="assets/icones.svg#i-search"></use></svg> ${Number(totalEncontrado).toLocaleString('pt-BR')} resultado${totalEncontrado === 1 ? '' : 's'} para <b>“${q}”</b>${buscaDifusa ? ' · busca aproximada' : ''}`
           : `<svg class="ico" style="width:13px;height:13px" aria-hidden="true"><use href="assets/icones.svg#i-search"></use></svg> Nenhum resultado para <b>“${q}”</b>`;
       }
 
-      if (catalog.length === 0) {
-        grid.innerHTML = erroCatalogo
-          ? `<div class="empty-state warn"><div class="empty-icon"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-cloud-download"></use></svg></div><h3>Catálogo temporariamente indisponível</h3><p>O banco está acordando ou em manutenção. Atualize em alguns instantes para carregar os produtos.</p><button type="button" onclick="location.reload()" class="btn btn-dark btn-sm"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-rotate"></use></svg> Tentar novamente</button></div>`
-          : `<div class="empty-state"><div class="empty-icon"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-box"></use></svg></div><h3>Nenhum produto publicado ainda</h3><p>Volte em breve: estamos preparando novidades para você.</p></div>`;
+      if (itens.length === 0) {
+        if (semConexao) {
+          grid.innerHTML = `<div class="empty-state warn"><div class="empty-icon"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-cloud-download"></use></svg></div><h3>Catálogo temporariamente indisponível</h3><p>O banco está acordando ou em manutenção. Atualize em alguns instantes para carregar os produtos.</p><button type="button" onclick="location.reload()" class="btn btn-dark btn-sm"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-rotate"></use></svg> Tentar novamente</button></div>`;
+          return;
+        }
+        if (procurando) {
+          grid.innerHTML = '<p class="empty-line">Nada encontrado por aqui. Tente outra palavra — a busca aceita erros de digitação.</p>';
+          return;
+        }
+        if (estado === 'carregando' || estado === 'inicial') return;
+        grid.innerHTML = '<div class="empty-state"><div class="empty-icon"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-box"></use></svg></div><h3>Nenhum produto publicado ainda</h3><p>Volte em breve: estamos preparando novidades para você.</p></div>';
         return;
       }
 
-      if (lista.length === 0) {
-        grid.innerHTML = '<p class="empty-line">Nada encontrado por aqui. Tente uma palavra parecida — a busca aceita erros de digitação.</p>';
-        return;
-      }
+      let html = itens.map(cardProduto).join('');
 
-      const mostrando = lista.slice(0, qtdVisivel);
-
-      let html = mostrando.map(p => `
-          <a href="produto.html?id=${encodeURIComponent(String(p.id))}" class="product-card">
-            <div class="pc-media">
-              <img src="${esc(p.image)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='Logo/fundo.jpg'">
-              <span class="pc-badge">NEXUSDROP</span>
-            </div>
-            <div class="pc-body">
-              <p class="pc-cat">${esc(p.category || 'Selecionado para você')}</p>
-              <h3 class="pc-title">${esc(p.name)}</h3>
-              <p class="pc-desc">${esc(limparDesc(p.description))}</p>
-              ${Number(p.rating) > 0 ? `<div class="pc-rating"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-star"></use></svg> ${Number(p.rating).toFixed(1)} ${Number(p.reviews) > 0 ? `<span>(${Number(p.reviews).toLocaleString('pt-BR')})</span>` : ''}</div>` : ''}
-              <div class="pc-foot">
-                <span class="pc-price">${brl(p.price)}</span>
-                <span class="pc-go">Ver detalhes <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-arrow-right"></use></svg></span>
-              </div>
-            </div>
-          </a>
-        `).join('');
-
-      if (lista.length > qtdVisivel) {
+      if (itens.length < totalEncontrado) {
         html += `
           <div class="grid-more">
             <button id="btnVerMais" type="button" class="load-more">
-              Ver mais ${Math.min(60, lista.length - qtdVisivel)} produtos
-              <span>(${mostrando.length} de ${lista.length})</span>
+              Ver mais ${Math.min(PASSO, totalEncontrado - itens.length)} produtos
+              <span>(${itens.length} de ${Number(totalEncontrado).toLocaleString('pt-BR')})</span>
             </button>
           </div>`;
       }
@@ -646,14 +657,94 @@
       grid.innerHTML = html;
 
       const btn = document.getElementById('btnVerMais');
-      if (btn) btn.addEventListener('click', () => { qtdVisivel += 60; renderGrid(); });
+      if (btn) btn.addEventListener('click', () => {
+        if (carregando) return;
+        btn.disabled = true;
+        btn.textContent = 'Carregando...';
+        executarConsulta(true);
+      });
+    }
+
+    async function executarConsulta(acumular) {
+      const seq = ++consultaSeq;
+      const grid = document.getElementById('storeProductsGrid');
+      const procurando = queryBusca.trim().length >= 2;
+
+      carregando = true;
+      if (!acumular) {
+        if (itens.length === 0) {
+          estado = 'carregando';
+          renderSkeleton();
+        } else {
+          grid.classList.add('is-loading');
+          grid.setAttribute('aria-busy', 'true');
+        }
+      }
+
+      try {
+        const offset = acumular ? itens.length : 0;
+        const resp = await dbGetCount('products', montarQuery(offset));
+        if (seq !== consultaSeq) return;
+
+        let data = Array.isArray(resp.data) ? resp.data : [];
+        let total = resp.total;
+        let difuso = false;
+
+        // Busca sem resultados exatos: tenta o fallback tolerante a digitação.
+        if (procurando && total === 0 && !acumular) {
+          let difusos = [];
+          try { difusos = await buscaTolerante(queryBusca); } catch (e) { difusos = []; }
+          if (seq !== consultaSeq) return;
+          if (difusos.length) {
+            data = ordenarPor === 'relevancia' ? difusos : ordenarLista(difusos);
+            total = data.length;
+            difuso = true;
+          }
+        }
+
+        buscaDifusa = difuso;
+        erroCatalogo = '';
+        if (acumular) itens = itens.concat(data);
+        else itens = data;
+        totalEncontrado = total;
+        estado = 'ok';
+        carregando = false;
+
+        // Total geral (sem filtros) alimenta o carregamento das categorias.
+        if (!filtrosDb().length) totalGeral = total;
+
+        renderGrid();
+        if (!acumular) salvarCacheCatalogo();
+      } catch (e) {
+        if (seq !== consultaSeq) return;
+        carregando = false;
+        grid.classList.remove('is-loading');
+        grid.removeAttribute('aria-busy');
+        if (itens.length === 0) {
+          erroCatalogo = String(e && e.message ? e.message : e || 'não foi possível acessar o catálogo');
+          estado = 'erro';
+          totalEncontrado = 0;
+          renderGrid();
+        } else if (acumular) {
+          toast('Não foi possível carregar mais produtos. Verifique a conexão.', 'err');
+          renderGrid();
+        } else {
+          toast('Não foi possível atualizar a busca agora.', 'err');
+        }
+      }
     }
 
     // ---------- carrinho ----------
     function updateCart() {
-      cart = cart.map(normalizarItem).filter(Boolean);
+      cart = cart.map(NEXUS.normalizarItem).filter(Boolean);
 
-      document.getElementById('cartCount').innerText = cart.reduce((a, b) => a + b.qty, 0);
+      const badge = document.getElementById('cartCount');
+      const totalItens = cart.reduce((a, b) => a + b.qty, 0);
+      badge.innerText = totalItens;
+      badge.classList.remove('pop');
+      void badge.offsetWidth;
+      badge.classList.add('pop');
+
       const itemsDiv = document.getElementById('cartItems');
       const total = cart.reduce((a, b) => a + (b.price * b.qty), 0);
 
@@ -662,7 +753,7 @@
       } else {
         itemsDiv.innerHTML = cart.map((i, idx) => `
           <div class="cart-item">
-            <img src="${esc(i.image)}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" alt="">
+            <img src="${esc(i.image)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${PLACEHOLDER}'" alt="">
             <div class="ci-info">
               <p class="ci-name">${esc(i.name)}</p>
               ${i.size ? `<span class="ci-tag">Tam: ${esc(i.size)}</span>` : ''}
@@ -687,7 +778,7 @@
       }
 
       document.getElementById('cartTotal').innerText = brl(total);
-      try { localStorage.setItem('nexus_cart', JSON.stringify(cart)); } catch (e) {}
+      gravarCarrinho(cart);
     }
 
     function alterarQtd(idx, delta) {
@@ -702,13 +793,13 @@
       const nome = cart[idx].name;
       cart.splice(idx, 1);
       updateCart();
-      notify('"' + String(nome).slice(0, 28) + '" removido do carrinho');
+      toast('"' + String(nome).slice(0, 28) + '" removido do carrinho');
     }
 
     async function finishOrder(btn) {
-      if (cart.length === 0) return notify('Seu carrinho está vazio.', 'err');
+      if (cart.length === 0) return toast('Seu carrinho está vazio.', 'err');
       if (!currentUser) {
-        notify('Preencha o cadastro rápido antes de finalizar.', 'err');
+        toast('Preencha o cadastro rápido antes de finalizar.', 'err');
         toggleAuthModal();
         return;
       }
@@ -728,20 +819,16 @@
 
       // Se o painel falhar, o pedido ainda sai no WhatsApp (canal principal).
       let pedidoSalvoNoPainel = false;
-      if (supabaseClient) {
-        try {
-          const { error } = await supabaseClient.from('orders').insert([newOrder]);
-          if (error) console.warn('Pedido não salvo no painel:', error.message);
-          else pedidoSalvoNoPainel = true;
-        } catch (e) {
-          console.warn('Pedido não salvo no painel:', e);
-        }
-      } else {
+      try {
+        await dbInsert('orders', [newOrder]);
+        pedidoSalvoNoPainel = true;
+      } catch (e) {
+        console.warn('Pedido não salvo no painel:', e);
         try {
           const orders = JSON.parse(localStorage.getItem('drop_orders') || '[]');
           orders.push(newOrder);
           localStorage.setItem('drop_orders', JSON.stringify(orders));
-        } catch (e) {}
+        } catch (e2) {}
       }
 
       let msg = `*NOVO PEDIDO #${newOrder.id}*\n\n👤 *Cliente:* ${currentUser.name}\n📞 *Whats:* ${currentUser.phone}\n📍 *Endereço:* ${currentUser.address}\n\n*Itens:*\n`;
@@ -749,12 +836,11 @@
       msg += `\n💰 *Total:* R$ ${total.toFixed(2)}`;
 
       // Tenta criar pagamento via Mercado Pago (PIX/cartão/boleto).
-      let pagamentoCriado = false;
-      if (pedidoSalvoNoPainel && supabaseClient) {
+      if (pedidoSalvoNoPainel) {
         try {
-          const resPag = await fetch('https://ofktrfgwbrzewftjewze.supabase.co/functions/v1/buscar', {
+          const resPag = await fetch(NEXUS.cfg.url + '/functions/v1/buscar', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
+            headers: { 'Content-Type': 'application/json', 'apikey': NEXUS.cfg.key, 'Authorization': 'Bearer ' + NEXUS.cfg.key },
             body: JSON.stringify({
               mode: 'payment_create',
               order_id: newOrder.id,
@@ -765,8 +851,7 @@
           });
           const jPag = await resPag.json();
           if (jPag && jPag.ok && jPag.init_point) {
-            pagamentoCriado = true;
-            try { localStorage.setItem('nexus_cart', JSON.stringify(cart)); } catch (e) {}
+            gravarCarrinho(cart);
             window.location.href = jPag.init_point;
             return;
           }
@@ -776,31 +861,39 @@
       }
 
       // Fallback: WhatsApp (sempre funciona, mesmo sem Mercado Pago)
-      window.open('https://wa.me/' + SEU_WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+      window.open('https://wa.me/' + NEXUS.cfg.whatsapp + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
       cart = [];
       updateCart();
       try { localStorage.removeItem('nexus_cart'); } catch (e) {}
       toggleCartModal();
       if (btn) { btn.disabled = false; btn.innerHTML = original; }
-      notify('Pedido enviado! Finalize o pagamento pelo WhatsApp.');
+      toast('Pedido enviado! Finalize o pagamento pelo WhatsApp.');
     }
 
     // DOMContentLoaded dispara assim que o HTML fica pronto.
     function iniciarLoja() {
-      initSupabase();
       checkUserUI();
       carregarCarrinho();
       const ano = document.getElementById('anoAtual');
       if (ano) ano.textContent = new Date().getFullYear();
 
+      // Libera espaço ocupado pelo cache antigo (guardava o catálogo inteiro).
+      try { localStorage.removeItem('drop_products'); } catch (e) {}
+
       try {
         const st = JSON.parse(sessionStorage.getItem('nexus_store_state') || 'null');
         if (st && typeof st === 'object') {
           if (typeof st.query === 'string') queryBusca = st.query;
-          if (typeof st.qtd === 'number' && st.qtd > 0) qtdVisivel = st.qtd;
-          if (typeof st.ordem === 'string') ordenarPor = st.ordem;
+          if (typeof st.ordem === 'string' && ORDEM_SQL[st.ordem]) ordenarPor = st.ordem;
           if (typeof st.categoria === 'string') categoriaAtual = st.categoria;
         }
+      } catch (e) {}
+
+      // Categorias em cache (atualizadas em segundo plano).
+      let catsTs = 0;
+      try {
+        const cc = JSON.parse(localStorage.getItem(CATS_KEY) || 'null');
+        if (cc && Array.isArray(cc.lista) && cc.lista.length) { categorias = cc.lista; catsTs = cc.ts || 0; }
       } catch (e) {}
 
       const campoBusca = document.getElementById('buscaLoja');
@@ -808,8 +901,33 @@
         campoBusca.value = queryBusca;
         document.getElementById('buscaLimpar').classList.toggle('hidden', !queryBusca);
       }
+      marcarBuscando();
 
-      loadProducts();
+      const selOrdem = document.getElementById('ordemLoja');
+      if (selOrdem) selOrdem.value = ordenarPor;
+
+      // Pinta na hora a última página visitada (cache leve) e revalida no servidor.
+      const temFiltroInicial = queryBusca.trim().length >= 2 || !!categoriaAtual;
+      const cache = lerCacheCatalogo();
+      if (cache && !temFiltroInicial && ordenarPor === 'relevancia') {
+        itens = cache.itens;
+        totalEncontrado = Number(cache.total) || itens.length;
+        if (!categorias.length && Array.isArray(cache.categorias)) categorias = cache.categorias;
+        estado = 'ok';
+        totalGeral = totalEncontrado;
+        renderCategoryFilters();
+        renderGrid();
+      } else {
+        renderCategoryFilters();
+        renderSkeleton();
+        estado = 'carregando';
+      }
+
+      executarConsulta(false);
+
+      // Categorias em segundo plano: não bloqueia a primeira pintura.
+      if (!categorias.length) setTimeout(carregarCategorias, 500);
+      else if (Date.now() - catsTs > 24 * 3600 * 1000) setTimeout(carregarCategorias, 3000);
 
       // Restaura a posição de rolagem após a vitrine pintar.
       try {
@@ -829,9 +947,6 @@
         }
       } catch (e) {}
 
-      const selOrdem = document.getElementById('ordemLoja');
-      if (selOrdem) selOrdem.value = ordenarPor;
-
       const q = new URLSearchParams(location.search);
       if (q.get('cart') === 'open') {
         if (cart.length > 0) toggleCartModal();
@@ -839,15 +954,28 @@
       }
 
       document.addEventListener('keydown', e => {
-        if (e.key !== 'Escape') return;
-        if (!document.getElementById('cartModal').classList.contains('hidden')) toggleCartModal();
-        if (!document.getElementById('authModal').classList.contains('hidden')) toggleAuthModal();
+        if (e.key === 'Escape') {
+          if (!document.getElementById('cartModal').classList.contains('hidden')) toggleCartModal();
+          if (!document.getElementById('authModal').classList.contains('hidden')) toggleAuthModal();
+        }
+        // Atalho "/" foca a busca (desktop)
+        if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+          e.preventDefault();
+          campoBusca.focus();
+        }
+      });
+
+      // Clique fora fecha os modais
+      ['cartModal', 'authModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', e => {
+          if (e.target.id === id) id === 'cartModal' ? toggleCartModal() : toggleAuthModal();
+        });
       });
     }
 
     function salvarEstadoLoja() {
       try {
-        sessionStorage.setItem('nexus_store_state', JSON.stringify({ query: queryBusca, qtd: qtdVisivel, ordem: ordenarPor, categoria: categoriaAtual }));
+        sessionStorage.setItem('nexus_store_state', JSON.stringify({ query: queryBusca, ordem: ordenarPor, categoria: categoriaAtual }));
         sessionStorage.setItem('nexus_scroll_y', String(window.scrollY || window.pageYOffset || 0));
       } catch (e) {}
     }
