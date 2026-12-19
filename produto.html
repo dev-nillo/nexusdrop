@@ -136,8 +136,8 @@
               <button id="btnAddCart" onclick="adicionarAoCarrinho()" class="btn btn-primary">
                 <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-cart"></use></svg> Adicionar ao carrinho
               </button>
-              <button id="btnComprar" onclick="comprar()" class="btn btn-wa">
-                <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-whatsapp"></use></svg> Comprar no WhatsApp
+              <button id="btnComprar" onclick="comprar()" class="btn btn-mail">
+                <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-mail"></use></svg> Comprar por e-mail
               </button>
             </div>
 
@@ -196,7 +196,7 @@
     <div class="footer-bottom" style="border-top:0;padding-top:22px;padding-bottom:22px">
       <span>© <span id="anoAtual"></span> NexusDrop. Todos os direitos reservados.</span>
       <span class="footer-bottom-right">
-        <span>Atendimento via WhatsApp · Envio para todo o Brasil</span>
+        <span>Atendimento por e-mail · Envio para todo o Brasil</span>
         <button type="button" class="to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Voltar ao topo">
           <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-chevron-up"></use></svg>
         </button>
@@ -730,8 +730,8 @@
       const linhaValor = Number.isFinite(preco) ? '\nValor: ' + brl(preco) : '';
       const linhaTam = tamanhoSelecionado ? '\nTamanho: ' + tamanhoSelecionado : '';
       const linhaQtd = qtyProduto > 1 ? '\nQuantidade: ' + qtyProduto : '';
-      const msg = `*NOVO PEDIDO*\n\nQuero comprar: *${produtoAtual.name}*${linhaTam}${linhaQtd}${linhaValor}\nLink: ${location.href}`;
-      window.open(`https://wa.me/${NEXUS.cfg.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
+      const msg = `NOVO PEDIDO - NexusDrop\n\nQuero comprar: ${produtoAtual.name}${linhaTam}${linhaQtd}${linhaValor}\nLink: ${location.href}\n\nPor favor, responda este e-mail para confirmar o pedido e o pagamento.`;
+      NEXUS.abrirEmail(msg, 'Pedido NexusDrop - ' + produtoAtual.name);
     }
 
     function iniciarProduto() {

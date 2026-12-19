@@ -242,6 +242,9 @@ body.buscando .hero { display: none; }
 .btn-light:hover { background: rgba(255, 255, 255, .16); }
 .btn-wa { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 10px 24px rgba(16, 185, 129, .28); }
 .btn-wa:hover:not(:disabled) { background: linear-gradient(135deg, #16c590, #07976c); }
+
+.btn-mail { background: linear-gradient(135deg, #5d5cff, #7c6cff); color: #fff; box-shadow: 0 10px 24px rgba(93, 92, 255, .28); }
+.btn-mail:hover:not(:disabled) { background: linear-gradient(135deg, #6a69ff, #8a7bff); }
 .btn-outline { background: #fff; border-color: var(--line-strong); color: var(--text); }
 .btn-outline:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .btn-dark { background: var(--ink); color: #fff; }

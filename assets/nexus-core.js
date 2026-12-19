@@ -6,7 +6,7 @@
 window.NEXUS = (function () {
   const SUPABASE_URL = 'https://ofktrfgwbrzewftjewze.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_lBDn3j8kduTfeAtkRpgWLw_Mubzm1IF';
-  const WHATSAPP = '5513991234992';
+  const EMAIL_PEDIDO = 'nexusdropof@gmail.com';
 
   const BASE_HEADERS = {
     'apikey': SUPABASE_KEY,
@@ -182,17 +182,28 @@ window.NEXUS = (function () {
     setTimeout(() => el.remove(), 3000);
   }
 
-  function abrirWhatsApp(texto) {
-    const msg = texto || 'Olá! Vim pela loja NexusDrop e queria tirar uma dúvida.';
-    window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+  function abrirEmail(texto, assunto) {
+    const subject = assunto || 'Contato - NexusDrop';
+    const body = texto || 'Olá! Vim pela loja NexusDrop e queria tirar uma dúvida.';
+    window.location.href = 'mailto:' + EMAIL_PEDIDO
+      + '?subject=' + encodeURIComponent(subject)
+      + '&body=' + encodeURIComponent(body);
+  }
+
+  function linkEmail(texto, assunto) {
+    const subject = assunto || 'Contato - NexusDrop';
+    const body = texto || '';
+    return 'mailto:' + EMAIL_PEDIDO
+      + '?subject=' + encodeURIComponent(subject)
+      + '&body=' + encodeURIComponent(body);
   }
 
   return {
-    cfg: { url: SUPABASE_URL, key: SUPABASE_KEY, whatsapp: WHATSAPP },
+    cfg: { url: SUPABASE_URL, key: SUPABASE_KEY, email: EMAIL_PEDIDO },
     dbGet, dbGetCount, dbInsert,
     num, brl, esc, limparDesc, normalizarTxt,
     PLACEHOLDER,
     normalizarItem, lerCarrinho, gravarCarrinho, paraItemCarrinho, atualizarBadgeCarrinho,
-    toast, abrirWhatsApp
+    toast, abrirEmail, linkEmail
   };
 })();

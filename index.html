@@ -90,10 +90,10 @@
       <div class="hero-copy">
         <span class="eyebrow"><svg class="ico" style="width:13px;height:13px" aria-hidden="true"><use href="assets/icones.svg#i-sparkles"></use></svg> novidades toda semana</span>
         <h1 class="hero-title">Produtos que resolvem. <em>Preço que combina.</em></h1>
-        <p class="hero-text">Selecionamos achados úteis para a sua rotina, com envio para todo o Brasil, pagamento no PIX e atendimento direto pelo WhatsApp.</p>
+        <p class="hero-text">Selecionamos achados úteis para a sua rotina, com envio para todo o Brasil, pagamento no PIX e atendimento direto por e-mail.</p>
         <div class="hero-cta">
           <a href="#catalogo" class="btn btn-primary">Explorar produtos <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-arrow-right"></use></svg></a>
-          <button onclick="abrirWhatsApp()" class="btn btn-light" type="button"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-whatsapp"></use></svg> Tirar dúvidas</button>
+          <button onclick="abrirEmail()" class="btn btn-light" type="button"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-mail"></use></svg> Tirar dúvidas</button>
         </div>
         <div class="trust-row">
           <div class="trust-item"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-shield"></use></svg> Compra segura</div>
@@ -160,13 +160,13 @@
           <span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-logo"></use></svg></span>
           <div><strong>NexusDrop</strong><span>Loja virtual · Brasil</span></div>
         </div>
-        <p class="footer-note">Produtos selecionados com curadoria, entrega nacional e atendimento humano pelo WhatsApp. Compra simples do começo ao fim.</p>
+        <p class="footer-note">Produtos selecionados com curadoria, entrega nacional e atendimento humano por e-mail. Compra simples do começo ao fim.</p>
       </div>
       <nav class="footer-nav" aria-label="Links do rodapé">
         <strong>Navegar</strong>
         <a href="index.html">Início</a>
         <a href="#catalogo">Produtos</a>
-        <button type="button" onclick="abrirWhatsApp()">Fale conosco</button>
+        <button type="button" onclick="abrirEmail()">Fale conosco</button>
       </nav>
       <div class="footer-pay">
         <strong>Pagamento e envio</strong>
@@ -181,7 +181,7 @@
     <div class="footer-bottom">
       <span>© <span id="anoAtual"></span> NexusDrop. Todos os direitos reservados.</span>
       <span class="footer-bottom-right">
-        <span>Atendimento via WhatsApp · Envio para todo o Brasil</span>
+        <span>Atendimento por e-mail · Envio para todo o Brasil</span>
         <button type="button" class="to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Voltar ao topo">
           <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-chevron-up"></use></svg>
         </button>
@@ -203,7 +203,7 @@
           <input type="text" id="custName" class="form-input" required placeholder="Ex: João Silva" autocomplete="name">
         </div>
         <div class="form-field">
-          <label for="custPhone">WhatsApp / Telefone *</label>
+          <label for="custPhone">Telefone (WhatsApp) *</label>
           <input type="tel" id="custPhone" class="form-input" required placeholder="(13) 99123-4992" autocomplete="tel">
         </div>
         <div class="form-field">
@@ -233,10 +233,10 @@
           <span>Total do pedido</span>
           <strong id="cartTotal">R$ 0,00</strong>
         </div>
-        <button onclick="finishOrder(this)" class="btn btn-wa btn-block" type="button">
-          <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-whatsapp"></use></svg> Finalizar pedido
+        <button onclick="finishOrder(this)" class="btn btn-mail btn-block" type="button">
+          <svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-mail"></use></svg> Finalizar pedido por e-mail
         </button>
-        <p class="drawer-note"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-lock"></use></svg> Pagamento seguro via PIX, cartão ou WhatsApp</p>
+        <p class="drawer-note"><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#i-lock"></use></svg> Pagamento seguro via PIX ou cartão. O pedido abre no e-mail pronto para envio.</p>
       </div>
     </div>
   </div>
@@ -251,7 +251,7 @@
     let currentUser = lerUsuarioSalvo();
 
     // ---------- utilidades ----------
-    function abrirWhatsApp() { NEXUS.abrirWhatsApp(); }
+    function abrirEmail(texto, assunto) { NEXUS.abrirEmail(texto, assunto); }
 
     function lerUsuarioSalvo() {
       try {
@@ -308,7 +308,7 @@
       const email = document.getElementById('custEmail').value.trim();
       const address = document.getElementById('custAddress').value.trim();
       if (name.length < 2) return showErr('Informe seu nome completo.');
-      if (phone.replace(/\D/g, '').length < 10) return showErr('Informe um WhatsApp válido com DDD.');
+      if (phone.replace(/\D/g, '').length < 10) return showErr('Informe um telefone válido com DDD.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr('Informe um e-mail válido.');
       if (address.length < 5) return showErr('Informe um endereço para a entrega.');
       currentUser = { name, phone, email, address };
@@ -805,7 +805,7 @@
       }
 
       const original = btn ? btn.innerHTML : '';
-      if (btn) { btn.disabled = true; btn.innerHTML = 'Processando pedido...'; }
+      if (btn) { btn.disabled = true; btn.innerHTML = 'Preparando pedido...'; }
 
       const total = cart.reduce((a, b) => a + (b.price * b.qty), 0);
       const newOrder = {
@@ -817,11 +817,9 @@
         status: 'Pendente'
       };
 
-      // Se o painel falhar, o pedido ainda sai no WhatsApp (canal principal).
-      let pedidoSalvoNoPainel = false;
+      // Registra no painel/local (não bloqueia o envio do pedido).
       try {
         await dbInsert('orders', [newOrder]);
-        pedidoSalvoNoPainel = true;
       } catch (e) {
         console.warn('Pedido não salvo no painel:', e);
         try {
@@ -831,43 +829,18 @@
         } catch (e2) {}
       }
 
-      let msg = `*NOVO PEDIDO #${newOrder.id}*\n\n👤 *Cliente:* ${currentUser.name}\n📞 *Whats:* ${currentUser.phone}\n📍 *Endereço:* ${currentUser.address}\n\n*Itens:*\n`;
+      let msg = `NOVO PEDIDO #${newOrder.id} - NexusDrop\n\nCliente: ${currentUser.name}\nTelefone: ${currentUser.phone}\nE-mail: ${currentUser.email || '-'}\nEndereço: ${currentUser.address}\n\nItens:\n`;
       cart.forEach(c => { const tam = c.size ? ' (Tam: ' + c.size + ')' : ''; msg += '- ' + c.qty + 'x ' + c.name + tam + ' (R$ ' + c.price.toFixed(2) + ')\n'; });
-      msg += `\n💰 *Total:* R$ ${total.toFixed(2)}`;
+      msg += `\nTotal: R$ ${total.toFixed(2)}\n\nPor favor, responda este e-mail para confirmar o pedido e o pagamento.`;
 
-      // Tenta criar pagamento via Mercado Pago (PIX/cartão/boleto).
-      if (pedidoSalvoNoPainel) {
-        try {
-          const resPag = await fetch(NEXUS.cfg.url + '/functions/v1/buscar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'apikey': NEXUS.cfg.key, 'Authorization': 'Bearer ' + NEXUS.cfg.key },
-            body: JSON.stringify({
-              mode: 'payment_create',
-              order_id: newOrder.id,
-              items: cart.map(c => ({ id: c.id, name: c.name, qty: c.qty, price: c.price })),
-              total: total,
-              customer: currentUser
-            })
-          });
-          const jPag = await resPag.json();
-          if (jPag && jPag.ok && jPag.init_point) {
-            gravarCarrinho(cart);
-            window.location.href = jPag.init_point;
-            return;
-          }
-        } catch (e) {
-          console.warn('Pagamento nao criado:', e);
-        }
-      }
+      window.location.href = NEXUS.linkEmail(msg, `Pedido NexusDrop #${newOrder.id}`);
 
-      // Fallback: WhatsApp (sempre funciona, mesmo sem Mercado Pago)
-      window.open('https://wa.me/' + NEXUS.cfg.whatsapp + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
       cart = [];
       updateCart();
       try { localStorage.removeItem('nexus_cart'); } catch (e) {}
       toggleCartModal();
       if (btn) { btn.disabled = false; btn.innerHTML = original; }
-      toast('Pedido enviado! Finalize o pagamento pelo WhatsApp.');
+      toast('Pedido pronto! Confirme o envio no seu e-mail.');
     }
 
     // DOMContentLoaded dispara assim que o HTML fica pronto.
